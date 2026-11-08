@@ -30,6 +30,7 @@ type Sessions = Record<string, SavedSession>;
 export const loadSession = (levelId: string) => read<Sessions>(KEY_SESSION, {})[levelId] ?? null;
 export const saveSession = (levelId: string, s: SavedSession | null) => {
   const all = read<Sessions>(KEY_SESSION, {});
+  if (levelId.startsWith('daily-')) Object.keys(all).forEach((k) => k.startsWith('daily-') && k !== levelId && delete all[k]);
   if (s) all[levelId] = s; else delete all[levelId];
   write(KEY_SESSION, all);
 };

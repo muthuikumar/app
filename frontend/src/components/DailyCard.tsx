@@ -66,8 +66,9 @@ export const DailyCard = ({ daily, level, onPlay }: { daily: DailyState; level: 
         </div>
         {rec ? (
           <div className="flex flex-col items-end gap-1" data-testid="daily-solved">
-            <Stars count={rec.stars} size={14} />
-            <button type="button" data-testid="daily-play-button" onClick={onPlay} className="text-xs font-bold text-orange-300 underline-offset-2 hover:underline">
+            <Stars count={rec.stars} size={18} />
+            <button type="button" data-testid="daily-play-button" onClick={onPlay}
+              className="whitespace-nowrap rounded-xl border border-orange-400/50 bg-orange-400/10 px-3 py-2 text-xs font-bold text-orange-300 transition-colors hover:bg-orange-400/20">
               Replay · next in {countdown(left)}
             </button>
           </div>

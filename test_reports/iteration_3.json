@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only test of the Daily Puzzle feature plus regression checks. All requested checks passed. The browser clock was 2026-11-08, timezone UTC. Code check: I bundled lib/daily.ts with esbuild and ran dailyLevel for 197 consecutive days, which covers all 24 expert layouts in all 8 orientations. Every result passed validateLevel, giving 184 distinct obstacle sets. I also checked the streak rules directly: yesterday adds 1, solving twice on the same day changes nothing, a gap resets the streak to 1 while keeping the best, and year-end and leap-day boundaries work. UI, fresh state: the daily card shows 'DAILY · NOV 8', 3 preview obstacles, 0 days, Best 0, 7 day boxes and 'Play today'. The daily opens while level 11 is still locked. Confirming Solution shows a full 8-piece solution that matches the computed one. Placing those pieces by tapping opens the win modal: 'Daily solved!', '1-day streak', no next-level button, Replay and Back home buttons, 1 star because the solution was shown. Back on home: 1 day, Best 1, today's box checked, daily-solved stars = 1, and 'Replay · next in 20h 48m'. levels-solved-count stayed 0/34 and no progress key was written. Seeded yesterday streak 4: home shows 4 days and yesterday's box is checked. Solving with no hints gave a 5-day streak with 3 stars, then home showed 5 days, Best 5. levels-solved-count stayed 1/34 and the seeded progress was unchanged. Replaying the same day started on an empty board and the streak stayed 5. Seeded 3 days ago with streak 4: home shows 0 days, Best 4, and that day's box is checked. I used 3 hints, which locked A, B and C, and the hint button was then disabled. Placing the other 5 pieces gave a 1-day streak with 1 star; home then showed 1 day, Best 4. The back button returns home. Regression: Level 1 shows 'Perfect fit!' with a next-level button and no streak. Level 11 solves and unlocks level 12. On mobile (390x844), scrollWidth is 390 on both home and the daily game, and the card, the 7 day boxes and the play button all fit. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home daily card (solved state)", "issues": ["The 14px solved stars sit next to a small text-only 'Replay · next in …' link. The empty stars are low contrast on the dark card. Optional: use a slightly larger replay button with a visible button style."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Every daily session is saved in blockfit.v1.session under daily-YYYY-MM-DD and never removed, and daily.days also grows by one entry per day. This is minor localStorage growth; consider pruning entries older than a few weeks.",
+    "In recordDaily, a replay keeps the best stars, best time and best moves separately, so one saved record can mix values from different runs. This is fine as a 'best of' record, just worth knowing.",
+    "Some layouts are symmetric, so a few days show the same obstacle set as another day (184 distinct out of 197 days). This is acceptable."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "localStorage only: blockfit.v1.daily and blockfit.v1.progress seeded for each scenario, cleared before each run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The browser clock was 2026-11-08 (UTC). The daily for that day is a transformed expert layout with solution A r3c5; B r2c0; C r4c0; D r6c3; E r0c4 rotated; F r0c0; G r2c4 rotated; H r0c3 rotated. Get the solution for any date by bundling a small TS script with /app/frontend/node_modules/.bin/esbuild (see /tmp/dv/sol.ts), or read placed-piece-X left/top/width/height (12.5% per cell) while the solution preview is showing. The daily card stars expose data-stars under [data-testid=daily-solved]."
+}

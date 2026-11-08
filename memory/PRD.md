@@ -19,6 +19,7 @@ Fresh modern redesign · Hint places & locks one correct piece · 3 hints/level 
 - Tested by testing agent: 95% pass; Reset star-exploit fixed
 
 - 2026-06: Added 24 "Black Block Expert" levels (11–34, ids bb-01..bb-24) extracted from the PDF vector data (exact obstacles + solutions, all validated); no clues; unlock chain continues after level 10; Home grouped into two packs with obstacle mini-maps. Tested (iteration_2, 100%).
+- 2026-06: Daily Puzzle — date-seeded expert layout (24 layouts × 8 board symmetries, lib/daily.ts), streak/best streak, 7-day tracker, countdown; separate from level progress. Tested (iteration_3, 100%).
 - Raw extraction kept at /app/memory/bb_raw.json
 
 ## Backlog
