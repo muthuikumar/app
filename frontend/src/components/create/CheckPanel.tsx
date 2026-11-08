@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, CircleHelp, RefreshCw, XCircle } from 'lucide-react';
 import type { CheckResult } from '../../lib/api';
+import { DifficultyMeter } from '../ui';
 
 type CheckState = { phase: 'idle' } | { phase: 'checking'; key: string } | { phase: 'done'; result: CheckResult } | { phase: 'error'; message: string; key: string };
 
@@ -31,9 +32,9 @@ export const CheckPanel = ({ check, current, result, onRetry }: { check: CheckSt
       Verified: all eight coloured blocks fit the 58 open squares.
       <div className="mt-2 flex flex-wrap gap-2 font-mono text-xs">
         <span data-testid="check-solution-count" className="rounded-lg border border-line bg-raised px-2 py-1">{countText(result)}</span>
-        {result.difficulty?.label && <span data-testid="check-difficulty" className="rounded-lg border border-line bg-raised px-2 py-1">Estimated difficulty: {result.difficulty.label}</span>}
       </div>
-      <p className="mt-2 text-[11px] text-muted">Difficulty is an estimate from the solution count, not a guarantee.</p>
+      <div className="mt-3"><DifficultyMeter testid="check-difficulty" label={result.difficulty?.label} basis={result.difficulty?.basis} /></div>
+      <p className="mt-2 text-[11px] text-muted">Difficulty is estimated from how many solutions exist — fewer solutions usually means harder. It is not a guarantee.</p>
     </Box>
   );
   if (result.status === 'UNSOLVABLE') return (

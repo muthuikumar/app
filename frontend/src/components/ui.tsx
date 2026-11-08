@@ -48,7 +48,7 @@ export const Field = ({ label, value, onChange, max, testid, multiline, placehol
 export const ActionButton = ({ testid, onClick, children, variant = 'ghost', disabled, href }: {
   testid: string; onClick?: () => void; children: React.ReactNode; variant?: 'primary' | 'ghost' | 'orange'; disabled?: boolean; href?: string;
 }) => {
-  const cls = `flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-[background-color,transform,opacity] duration-150 active:scale-[.98] disabled:pointer-events-none disabled:opacity-40
+  const cls = `flex min-h-[48px] shrink-0 items-center whitespace-nowrap justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition-[background-color,transform,opacity] duration-150 active:scale-[.98] disabled:pointer-events-none disabled:opacity-40
     ${variant === 'primary' ? 'bg-lime text-ink hover:bg-lime/90' : variant === 'orange' ? 'bg-orange-400 text-ink hover:bg-orange-300' : 'border border-line bg-raised text-slate-100 hover:bg-line'}`;
   if (href) return <a data-testid={testid} href={href} target="_blank" rel="noopener noreferrer" className={cls}>{children}</a>;
   return <button type="button" data-testid={testid} onClick={onClick} disabled={disabled} className={cls}>{children}</button>;
@@ -57,4 +57,26 @@ export const ActionButton = ({ testid, onClick, children, variant = 'ghost', dis
 export const fmtClock = (ms: number) => {
   const t = Math.round(ms / 1000);
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};
+
+const LEVELS_OF = { Easy: 1, Medium: 2, Hard: 3 } as const;
+const COLORS = ['bg-lime', 'bg-amber-400', 'bg-red-500'];
+
+/** Solver-based difficulty estimate (Easy/Medium/Hard) with its basis, always labelled as an estimate. */
+export const DifficultyMeter = ({ label, basis, testid, compact }: { label?: string | null; basis?: string | null; testid: string; compact?: boolean }) => {
+  if (!label) return null;
+  const n = LEVELS_OF[label as keyof typeof LEVELS_OF] ?? 1;
+  return (
+    <div data-testid={testid} data-difficulty={label} className={`flex items-center gap-2.5 ${compact ? '' : 'rounded-xl border border-line bg-raised px-3 py-2'}`}>
+      <div className="flex items-end gap-[3px]" aria-hidden>
+        {[1, 2, 3].map((i) => (
+          <span key={i} className={`w-1.5 rounded-sm ${i <= n ? COLORS[n - 1] : 'bg-line'}`} style={{ height: 6 + i * 4 }} />
+        ))}
+      </div>
+      <div className="leading-tight">
+        <div className="text-sm font-bold">{label} <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">· estimated</span></div>
+        {basis && !compact && <div className="text-[11px] text-muted">Based on {basis}</div>}
+      </div>
+    </div>
+  );
 };

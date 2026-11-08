@@ -3,11 +3,12 @@ import { Copy, ExternalLink, LayoutGrid, Loader2, MessageCircle, Plus, Send, Sha
 import type { BlackPlacement } from '../../engine/black';
 import { api, ApiError, challengeUrl, type PublicChallenge } from '../../lib/api';
 import { copyText, shareOrCopy, whatsappUrl, type Navigate } from '../../lib/router';
-import { ActionButton, Field, MiniBoard } from '../ui';
+import { ActionButton, DifficultyMeter, Field, MiniBoard, fmtClock } from '../ui';
 
-export const PublishPanel = ({ blackPlacements, remixOf, onPublished }: {
-  blackPlacements: BlackPlacement[]; remixOf: string | null; onPublished: (r: { shareId: string; challenge: PublicChallenge }) => void;
+export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished }: {
+  blackPlacements: BlackPlacement[]; remixOf: string | null; testTimeMs: number | null; onPublished: (r: { shareId: string; challenge: PublicChallenge }) => void;
 }) => {
+  const [showTime, setShowTime] = useState(true);
   const [nickname, setNickname] = useState(() => localStorage.getItem('blockfit.v1.nickname') ?? '');
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
@@ -17,7 +18,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, onPublished }: {
     setState({ busy: true });
     try {
       localStorage.setItem('blockfit.v1.nickname', nickname.trim());
-      onPublished(await api.publish({ blackPlacements, nickname, title, message, remixOf }));
+      onPublished(await api.publish({ blackPlacements, nickname, title, message, remixOf, creatorTimeMs: showTime ? testTimeMs : null }));
     } catch (e) {
       setState({ busy: false, error: e instanceof ApiError ? e.message : 'Publishing failed — try again.' });
     }
@@ -29,6 +30,12 @@ export const PublishPanel = ({ blackPlacements, remixOf, onPublished }: {
       <Field label="Your nickname (optional)" value={nickname} onChange={setNickname} max={24} testid="publish-nickname-input" placeholder="Puzzle Maker" />
       <Field label="Challenge title (optional)" value={title} onChange={setTitle} max={48} testid="publish-title-input" placeholder="Beat My Brain" />
       <Field label="Message (optional)" value={message} onChange={setMessage} max={160} testid="publish-message-input" multiline placeholder="Bet you can't solve this one!" />
+      {testTimeMs != null && (
+        <label className="flex items-center gap-2 text-xs text-slate-300">
+          <input type="checkbox" data-testid="publish-show-time-checkbox" checked={showTime} onChange={(e) => setShowTime(e.target.checked)} className="h-4 w-4 accent-lime" />
+          Show my test time ({fmtClock(testTimeMs)}) to friends as a target
+        </label>
+      )}
       {state.error && <p data-testid="publish-error" className="text-sm text-red-400">{state.error}</p>}
       <ActionButton testid="publish-button" variant="primary" onClick={publish} disabled={state.busy}>
         {state.busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying & publishing…</> : <><Send className="h-4 w-4" /> Publish challenge</>}
@@ -50,7 +57,8 @@ export const SharePanel = ({ shareId, challenge, navigate, onCreateAnother }: { 
         <MiniBoard obstacles={challenge.obstacles} size="w-20" />
         <div className="min-w-0">
           <div className="font-display text-xl font-black">{challenge.title || 'Your challenge'}</div>
-          <div className="text-xs text-muted">Verified solvable · {challenge.difficulty?.label ? `estimated ${challenge.difficulty.label}` : 'difficulty not assessed'}</div>
+          <div className="text-xs text-muted">Verified solvable by the solver</div>
+          <div className="mt-2"><DifficultyMeter testid="share-difficulty" label={challenge.difficulty?.label} compact /></div>
         </div>
       </div>
       <div className="rounded-2xl border border-line bg-raised p-3">

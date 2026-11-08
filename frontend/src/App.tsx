@@ -44,7 +44,7 @@ export default function App() {
 
   const challengeMatch = pathname.match(/^\/challenge\/([A-Za-z0-9_-]+)\/?$/);
   if (challengeMatch) return <ChallengeScreen key={challengeMatch[1]} shareId={challengeMatch[1]} navigate={navigate} muted={muted} onToggleMute={toggleMute} />;
-  if (pathname.startsWith('/create')) return <CreateScreen key={params.get('remix') ?? 'new'} remixId={params.get('remix')} navigate={navigate} />;
+  if (pathname.startsWith('/create')) return <CreateScreen key={params.get('remix') ?? 'new'} remixId={params.get('remix')} navigate={navigate} muted={muted} onToggleMute={toggleMute} />;
   if (pathname.startsWith('/mine')) return <MyChallenges navigate={navigate} />;
 
   if (playing === null) {

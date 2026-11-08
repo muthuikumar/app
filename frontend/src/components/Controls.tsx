@@ -2,7 +2,7 @@ import { Eye, EyeOff, Lightbulb, RotateCcw, RotateCw, Undo2 } from 'lucide-react
 import type { GameState } from '../game/state';
 import { MAX_HINTS } from '../game/state';
 
-interface Props { s: GameState; busy?: boolean; onRotate: () => void; onUndo: () => void; onHint: () => void; onReset: () => void; onSolution: () => void }
+interface Props { s: GameState; busy?: boolean; noAssist?: boolean; onRotate: () => void; onUndo: () => void; onHint: () => void; onReset: () => void; onSolution: () => void }
 
 const Btn = ({ testid, label, onClick, disabled, children, accent }: {
   testid: string; label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode; accent?: boolean;
@@ -20,7 +20,7 @@ const Btn = ({ testid, label, onClick, disabled, children, accent }: {
   </button>
 );
 
-export const Controls = ({ s, busy, onRotate, onUndo, onHint, onReset, onSolution }: Props) => {
+export const Controls = ({ s, busy, noAssist, onRotate, onUndo, onHint, onReset, onSolution }: Props) => {
   const hintsLeft = MAX_HINTS - s.hintsUsed;
   const frozen = s.solved || s.showSolution;
   return (
@@ -31,16 +31,16 @@ export const Controls = ({ s, busy, onRotate, onUndo, onHint, onReset, onSolutio
       <Btn testid="undo-button" label="Undo" onClick={onUndo} disabled={!s.history.length || frozen}>
         <Undo2 className="h-4 w-4" />
       </Btn>
-      <Btn testid="hint-button" label="Hint" onClick={onHint} disabled={hintsLeft <= 0 || frozen || busy}>
+      {!noAssist && <Btn testid="hint-button" label="Hint" onClick={onHint} disabled={hintsLeft <= 0 || frozen || busy}>
         <Lightbulb className="h-4 w-4" />
         <span data-testid="hint-count" className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-amber-400 px-1 font-mono text-[9px] text-ink">{hintsLeft}</span>
-      </Btn>
+      </Btn>}
       <Btn testid="reset-button" label="Reset" onClick={onReset}>
         <RotateCcw className="h-4 w-4" />
       </Btn>
-      <Btn testid="solution-toggle-button" label={s.showSolution ? 'Hide' : 'Solution'} onClick={onSolution} disabled={s.solved || busy}>
+      {!noAssist && <Btn testid="solution-toggle-button" label={s.showSolution ? 'Hide' : 'Solution'} onClick={onSolution} disabled={s.solved || busy}>
         {s.showSolution ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-      </Btn>
+      </Btn>}
     </div>
   );
 };

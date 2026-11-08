@@ -16,7 +16,7 @@ import { ConfirmSolution, WinModal } from './WinModal';
 export interface WinInfo { levelId: string; stars: number; time: number; moves: number; hintsUsed: number; solutionViewed: boolean; placed: PlacedMap }
 
 interface Props {
-  level: Level; isLast: boolean; muted: boolean; streak?: number; autoStart?: boolean;
+  level: Level; isLast: boolean; muted: boolean; streak?: number; autoStart?: boolean; noAssist?: boolean;
   onToggleMute: () => void; onExit: () => void; onNext: () => void;
   onWin: (info: WinInfo) => void;
   /** Remote hint provider (challenge mode). Defaults to the level's stored solution. */
@@ -37,7 +37,7 @@ const useTrayCell = () => {
   return lg ? 13 : 8;
 };
 
-export default function GameScreen({ level, isLast, muted, streak, autoStart, onToggleMute, onExit, onNext, onWin, requestHint, requestReveal, renderWin }: Props) {
+export default function GameScreen({ level, isLast, muted, streak, autoStart, noAssist, onToggleMute, onExit, onNext, onWin, requestHint, requestReveal, renderWin }: Props) {
   const [s, dispatch] = useReducer(reducer, level, (l) => initState(l, loadSession(l.id), autoStart));
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -135,7 +135,7 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, on
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
           <h2 className="mt-1 font-display text-lg font-black">Fit every coloured block</h2>
         </div>
-        <Controls s={s} busy={busy} onRotate={rotate} onUndo={undo} onHint={hint} onReset={reset} onSolution={toggleSolution} />
+        <Controls s={s} busy={busy} noAssist={noAssist} onRotate={rotate} onUndo={undo} onHint={hint} onReset={reset} onSolution={toggleSolution} />
         <Tray s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         <div className="hidden lg:block">
           <div className="h-2 overflow-hidden rounded-full bg-raised">

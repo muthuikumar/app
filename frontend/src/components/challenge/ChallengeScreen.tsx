@@ -6,7 +6,7 @@ import { api, ApiError, loadAttempt, saveAttempt, type PublicChallenge, type Sto
 import type { Navigate } from '../../lib/router';
 import { saveSession } from '../../lib/storage';
 import GameScreen from '../GameScreen';
-import { ActionButton, Field, MiniBoard, PageShell, fmtClock } from '../ui';
+import { ActionButton, DifficultyMeter, Field, MiniBoard, PageShell, fmtClock } from '../ui';
 import { ResultCard } from './ResultCard';
 
 const toLevel = (ch: PublicChallenge): Level => ({
@@ -101,8 +101,10 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
             {ch.message && <p data-testid="challenge-message" className="mt-2 text-sm italic text-slate-200">“{ch.message}”</p>}
             <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">
               <span className="rounded-lg border border-lime/40 bg-lime/10 px-2 py-1 text-lime">Verified solvable</span>
-              {ch.difficulty?.label && <span data-testid="challenge-difficulty" className="rounded-lg border border-line px-2 py-1 text-muted">Estimated: {ch.difficulty.label}</span>}
+              {ch.difficulty?.label && <span className="rounded-lg border border-line px-2 py-1 text-muted">{ch.solutionCount?.kind === 'exact' ? `${ch.solutionCount.value} solution${ch.solutionCount.value === 1 ? '' : 's'}` : 'many solutions'}</span>}
             </div>
+            <div className="mt-3"><DifficultyMeter testid="challenge-difficulty" label={ch.difficulty?.label} compact /></div>
+            {ch.creatorTimeMs != null && <div data-testid="challenge-creator-time" className="mt-2 text-xs text-orange-300">Creator solved it in {fmtClock(ch.creatorTimeMs)} — can you beat that?</div>}
           </div>
         </div>
         <ul className="grid gap-2 rounded-2xl border border-line bg-surface/60 p-4 text-sm text-slate-300">

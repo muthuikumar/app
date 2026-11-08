@@ -55,6 +55,7 @@ class PublishIn(CheckIn):
     title: str = ""
     message: str = ""
     remixOf: str | None = None
+    creatorTimeMs: int | None = Field(default=None, ge=0, le=86_400_000)
 
 
 class PiecePlacement(BaseModel):
@@ -180,6 +181,7 @@ def public_challenge(doc: dict) -> dict:
         "difficulty": doc.get("difficulty"),
         "solutionCount": doc.get("solution_count"),
         "remixOf": doc.get("remix_of"),
+        "creatorTimeMs": doc.get("creator_time_ms"),
         "createdAt": iso(doc.get("created_at")),
     }
 
@@ -263,6 +265,7 @@ def build_router(db) -> APIRouter:
             "title": clean_text(body.title, "title"),
             "message": clean_text(body.message, "message"),
             "remix_of": remix_of,
+            "creator_time_ms": body.creatorTimeMs,
             "status": "published",
             "stats": {"opens": 0, "starts": 0, "completions": 0},
             "created_at": now(),

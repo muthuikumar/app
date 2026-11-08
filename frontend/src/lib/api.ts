@@ -16,6 +16,7 @@ export interface PublicChallenge {
   shareId: string; title: string; creatorNickname: string; message: string;
   board: { rows: number; cols: number }; blackPlacements: BlackPlacement[]; obstacles: (Rect & { id: string })[];
   difficulty: Difficulty | null; solutionCount: { value: number; kind: string } | null; remixOf: string | null; createdAt: string;
+  creatorTimeMs: number | null;
 }
 export interface MyChallenge extends PublicChallenge {
   stats: { opens: number; starts: number; completions: number };
@@ -62,7 +63,7 @@ async function call<T>(path: string, body?: unknown, method = body === undefined
 
 export const api = {
   check: (blackPlacements: BlackPlacement[]) => call<CheckResult>('/challenges/check', { blackPlacements }),
-  publish: (body: { blackPlacements: BlackPlacement[]; nickname: string; title: string; message: string; remixOf: string | null }) =>
+  publish: (body: { blackPlacements: BlackPlacement[]; nickname: string; title: string; message: string; remixOf: string | null; creatorTimeMs: number | null }) =>
     call<{ shareId: string; path: string; challenge: PublicChallenge }>('/challenges', body),
   get: (shareId: string) => call<PublicChallenge>(`/challenges/${encodeURIComponent(shareId)}`),
   mine: () => call<{ challenges: MyChallenge[] }>('/challenges/mine'),

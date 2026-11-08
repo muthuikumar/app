@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
-import { RotateCw, ShieldCheck, Trash2, Undo2, RotateCcw, Loader2 } from 'lucide-react';
+import { RotateCw, ShieldCheck, Trash2, Undo2, RotateCcw, Loader2, Gamepad2 } from 'lucide-react';
 import { BLACK_DEFS, BLACK_IDS, layoutKey, placementIssue, toList, type BlackId, type BlackMap, type BlackPlacement, type BlackRotation } from '../../engine/black';
 import { api, ApiError, type CheckResult, type PublicChallenge } from '../../lib/api';
 import type { Navigate } from '../../lib/router';
 import { sfx } from '../../lib/sound';
-import { PageShell } from '../ui';
+import { ActionButton, PageShell, fmtClock } from '../ui';
+import GameScreen from '../GameScreen';
+import { saveSession } from '../../lib/storage';
+import { TestWinModal, testLevel } from './TestPlay';
 import { CreateBoard } from './CreateBoard';
 import { CheckPanel } from './CheckPanel';
 import { PublishPanel, SharePanel } from './PublishPanel';
@@ -18,7 +21,7 @@ const Tool = ({ testid, label, onClick, disabled, children }: { testid: string; 
   </button>
 );
 
-export default function CreateScreen({ remixId, navigate }: { remixId: string | null; navigate: Navigate }) {
+export default function CreateScreen({ remixId, navigate, muted, onToggleMute }: { remixId: string | null; navigate: Navigate; muted: boolean; onToggleMute: () => void }) {
   const [placements, setPlacements] = useState<BlackMap>({});
   const [history, setHistory] = useState<BlackMap[]>([]);
   const [selected, setSelected] = useState<BlackId | null>(null);
@@ -27,6 +30,8 @@ export default function CreateScreen({ remixId, navigate }: { remixId: string | 
   const [check, setCheck] = useState<CheckState>({ phase: 'idle' });
   const [remix, setRemix] = useState<PublicChallenge | null>(null);
   const [published, setPublished] = useState<{ shareId: string; challenge: PublicChallenge } | null>(null);
+  const [testing, setTesting] = useState(0);
+  const [testRun, setTestRun] = useState<{ key: string; seconds: number } | null>(null);
 
   useEffect(() => {
     if (!remixId) return;
@@ -73,7 +78,7 @@ export default function CreateScreen({ remixId, navigate }: { remixId: string | 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input,textarea')) return;
+      if (testing || (e.target as HTMLElement).closest('input,textarea')) return;
       const moves: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       if (moves[e.key]) { e.preventDefault(); nudge(...moves[e.key]); }
       else if (e.key === 'r' || e.key === 'R') rotate();
@@ -101,6 +106,29 @@ export default function CreateScreen({ remixId, navigate }: { remixId: string | 
   );
 
   const checking = check.phase === 'checking' && check.key === key;
+  const testTimeMs = testRun && testRun.key === key ? testRun.seconds * 1000 : null;
+
+  if (testing && result?.status === 'SOLVABLE') {
+    const level = testLevel(placements);
+    return (
+      <GameScreen
+        key={`${level.id}-${testing}`}
+        level={level}
+        isLast={false}
+        autoStart
+        noAssist
+        muted={muted}
+        onToggleMute={onToggleMute}
+        onExit={() => setTesting(0)}
+        onNext={() => setTesting(0)}
+        onWin={(info) => setTestRun((prev) => ({ key, seconds: prev && prev.key === key ? Math.min(prev.seconds, info.time) : info.time }))}
+        renderWin={(info) => (
+          <TestWinModal seconds={info.time} moves={info.moves} onBack={() => setTesting(0)}
+            onPublish={() => { setTesting(0); setTimeout(() => document.querySelector('[data-testid="publish-panel"]')?.scrollIntoView({ behavior: 'smooth' }), 50); }} />
+        )}
+      />
+    );
+  }
   return (
     <PageShell testid="create-screen" kicker={remix ? 'Remix & challenge back' : 'Create & challenge'} title="Design your puzzle" onBack={() => navigate('/')}>
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
@@ -128,7 +156,20 @@ export default function CreateScreen({ remixId, navigate }: { remixId: string | 
           {count < 3 && <p className="-mt-2 text-center text-xs text-muted">Place all three black blocks to enable Check.</p>}
           <CheckPanel check={check} current={key} result={result} onRetry={runCheck} />
           {result?.status === 'SOLVABLE' && (
-            <PublishPanel blackPlacements={toList(placements)} remixOf={remix?.shareId ?? null} onPublished={(r) => setPublished(r)} />
+            <div data-testid="test-puzzle-panel" className="rounded-2xl border border-line bg-surface p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-bold">Test my puzzle</div>
+                  <div className="text-xs text-muted">{testTimeMs != null ? <span data-testid="test-result" className="text-lime">You solved it in {fmtClock(testTimeMs)}</span> : 'Optional — play it yourself before sharing.'}</div>
+                </div>
+                <ActionButton testid="test-puzzle-button" variant="orange" onClick={() => { saveSession(testLevel(placements).id, null); setTesting((t) => t + 1); }}>
+                  <Gamepad2 className="h-4 w-4" /> {testTimeMs != null ? 'Test again' : 'Play test'}
+                </ActionButton>
+              </div>
+            </div>
+          )}
+          {result?.status === 'SOLVABLE' && (
+            <PublishPanel blackPlacements={toList(placements)} remixOf={remix?.shareId ?? null} testTimeMs={testTimeMs} onPublished={(r) => setPublished(r)} />
           )}
           <div className="rounded-2xl border border-line bg-surface/60 p-4 text-xs leading-relaxed text-muted">
             <b className="text-slate-200">How it works:</b> {BLACK_IDS.join(', ')} are the real black blocks (1×3, 1×2, 1×1). Check runs a complete exact-cover search on the server to prove all eight coloured blocks can fill the other 58 squares. Only verified layouts can be published.
