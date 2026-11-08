@@ -1,0 +1,123 @@
+{
+  "project_name": "BlockFit",
+  "app_type": "mobile_web_app_game",
+  "theme": "Vibrant Tactile Arcade (Dark & Light Dual support, default Deep Obsidian)",
+  "data_testid_convention": "kebab-case, role-based, e.g. level-select-button, board-cell-x-y, tray-piece-id, rotate-piece-button, hint-button, undo-button, reset-button, sound-toggle-button, pwa-install-button, win-modal-next-level",
+  "typography": {
+    "font_family_heading": "'Chivo', 'Outfit', system-ui, sans-serif",
+    "font_family_body": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "font_family_mono": "'JetBrains Mono', monospace",
+    "scale": {
+      "hero_title": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight",
+      "section_title": "text-xl sm:text-2xl font-bold tracking-tight",
+      "card_title": "text-lg sm:text-xl font-semibold",
+      "body": "text-sm sm:text-base",
+      "small_label": "text-xs font-medium tracking-wide uppercase"
+    }
+  },
+  "colors": {
+    "background_dark": "#0B0F19",
+    "background_surface_dark": "#151C2C",
+    "border_dark": "#2A364F",
+    "text_primary_dark": "#F8FAFC",
+    "text_secondary_dark": "#94A3B8",
+    "piece_colors": {
+      "piece_A_3x3": {
+        "name": "Dark Blue",
+        "bg": "bg-blue-700 dark:bg-blue-600",
+        "border": "border-blue-500",
+        "gradient": "from-blue-600 to-indigo-800",
+        "shadow": "shadow-blue-500/30"
+      },
+      "piece_B_2x2": {
+        "name": "Light Blue / Cyan",
+        "bg": "bg-cyan-500 dark:bg-sky-500",
+        "border": "border-cyan-300",
+        "gradient": "from-cyan-400 to-sky-600",
+        "shadow": "shadow-cyan-400/30"
+      },
+      "piece_C_3x4": {
+        "name": "Bright Yellow",
+        "bg": "bg-yellow-400 dark:bg-amber-400",
+        "border": "border-yellow-200",
+        "gradient": "from-yellow-300 to-amber-500",
+        "shadow": "shadow-yellow-400/30"
+      },
+      "piece_D_5x2": {
+        "name": "Yellow-Amber",
+        "bg": "bg-amber-500 dark:bg-orange-500",
+        "border": "border-amber-300",
+        "gradient": "from-amber-400 to-orange-600",
+        "shadow": "shadow-amber-500/30"
+      },
+      "piece_E_2x4": {
+        "name": "Deep Red",
+        "bg": "bg-red-600 dark:bg-red-500",
+        "border": "border-red-400",
+        "gradient": "from-red-500 to-rose-700",
+        "shadow": "shadow-red-500/30"
+      },
+      "piece_F_3x2": {
+        "name": "Coral Red",
+        "bg": "bg-rose-500 dark:bg-rose-400",
+        "border": "border-rose-300",
+        "gradient": "from-rose-400 to-pink-600",
+        "shadow": "shadow-rose-400/30"
+      },
+      "piece_G_4x1": {
+        "name": "White / Light Grey",
+        "bg": "bg-slate-200 dark:bg-slate-300",
+        "border": "border-slate-100",
+        "gradient": "from-slate-100 to-slate-300",
+        "shadow": "shadow-slate-300/30"
+      },
+      "piece_H_5x1": {
+        "name": "Near-White / Platinum",
+        "bg": "bg-slate-100 dark:bg-slate-200",
+        "border": "border-white",
+        "gradient": "from-white to-slate-200",
+        "shadow": "shadow-white/30"
+      },
+      "obstacle": {
+        "name": "Fixed Obstacle Black",
+        "bg": "bg-slate-900 dark:bg-black",
+        "border": "border-slate-700",
+        "accent": "diagonal hazard pattern or matte charcoal studs"
+      }
+    }
+  },
+  "layout_and_viewport_strategy": {
+    "mobile_viewport_rule": "On mobile (e.g. 390x844px), the game board screen MUST fit 100% inside one viewport height (h-[100dvh]) without any vertical page scrolling.",
+    "mobile_structure": "Vertical stack: Header HUD (timer, moves, level, audio, level selector) -> 8x8 Board (scaled ~310px-340px square) -> Control Bar (Rotate, Hint, Undo, Reset) -> Piece Tray (horizontal scrollable grid or multi-row compact tray).",
+    "desktop_structure": "Two-column grid: Left side has Header HUD, 8x8 Board, and quick action bar. Right side has Piece Tray, Selected Piece details, Level status, Hint controls, and Level Selector menu."
+  },
+  "component_structure": {
+    "HeaderHUD": "Top bar showing current level (1-10), stars target, move count, timer, sound mute toggle, level list modal trigger, and PWA install prompt button.",
+    "GameBoard": "8x8 grid with grid lines, fixed obstacle blocks, placed colored pieces, ghost preview overlay during drag or tap-select hover, and cell drop targets with data-testid='board-cell-r-c'.",
+    "PieceTray": "Displays remaining unplaced pieces in clean scaled bounding boxes. Supports tap-to-select (highlights piece with active ring) and drag-and-drop onto the board.",
+    "ControlBar": "Buttons with icons for Rotate Selected Piece, Hint (displays 3 remaining counter badge), Undo last move, Reset level, and Solution Preview toggle.",
+    "LevelSelectModal": "10-level grid showing lock status, star rating earned (1-3 stars), level completion time, and high score.",
+    "WinCelebrationModal": "Appears on level completion with star calculation (3 stars = 0 hints used, 2 stars = 1 hint used, 1 star = 2-3 hints used), time elapsed, moves taken, next level CTA, and replay button."
+  },
+  "motion_and_effects": {
+    "drag_ghost_preview": "Valid placement shows semi-transparent piece with neon green border glow. Invalid placement shows red tint outline with subtle 80ms shake on drop fail.",
+    "piece_placed_animation": "Subtle scale pop (scale-105 to scale-100) with tactile snap haptic sound effect.",
+    "hint_placement": "Flash highlight animation on the piece placed by hint.",
+    "win_modal_stars": "Staggered star bounce-in animation with golden glow particles."
+  },
+  "pwa_requirements": {
+    "manifest": "Public web app manifest with standalone display mode, theme_color '#0B0F19', and responsive icons.",
+    "service_worker": "Offline caching for core assets and game state persistence via localStorage."
+  },
+  "instructions_to_main_agent": [
+    "Build as a Vite/React application using .js / .jsx files.",
+    "Ensure 10 levels are playable with exact puzzle geometries and obstacle placements.",
+    "Support both Drag-and-Drop and Tap-to-Select mechanics seamlessly for mobile and desktop.",
+    "Maintain state persistence in localStorage for unlocked levels, star ratings, and sound settings.",
+    "Ensure all interactive elements have data-testid attributes for testing."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": {
+    "contrast_and_accessibility": "Ensure high contrast on active board states and interactive buttons.",
+    "testing_attributes": "All buttons, level cards, board cells, tray pieces, and toggles must include unique role-based data-testid attributes."
+  }
+}
