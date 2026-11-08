@@ -70,6 +70,10 @@ export function validateLevel(level: Level): string[] {
   const errors: string[] = [];
   const area = level.pieces.reduce((n, id) => n + PIECES[id].w * PIECES[id].h, 0);
   if (area !== openCellCount(level)) errors.push(`${level.id}: piece area ${area} ≠ open cells ${openCellCount(level)}`);
+  level.obstacles.forEach((o, i) => {
+    if (!inBounds(level, o)) errors.push(`${level.id}: obstacle ${i} out of bounds`);
+    if (level.obstacles.some((q, j) => j > i && overlaps(o, q))) errors.push(`${level.id}: obstacle ${i} overlaps another`);
+  });
   if (!isSolved(level, solutionMap(level))) errors.push(`${level.id}: stored solution is not a complete valid fit`);
   return errors;
 }

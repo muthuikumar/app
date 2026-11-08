@@ -18,7 +18,7 @@ const Stat = ({ label, value, testid }: { label: string; value: string | number;
 export const WinModal = ({ levelNumber, stars, time, moves, hintsUsed, solutionViewed, isLast, onNext, onReplay, onLevels }: Props) => (
   <Modal testid="win-modal">
     <div className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-lime">Level {levelNumber} cleared</div>
-    <h2 className="mt-1 font-display text-3xl font-black tracking-tight">{isLast ? 'Phase 1 complete!' : 'Perfect fit!'}</h2>
+    <h2 className="mt-1 font-display text-3xl font-black tracking-tight">{isLast ? 'Every level complete!' : 'Perfect fit!'}</h2>
     <div className="my-5 flex justify-center"><Stars count={stars} size={44} animate testid="win-stars" /></div>
     <div className="grid grid-cols-3 gap-2">
       <Stat label="Time" value={formatTime(time)} testid="win-time" />

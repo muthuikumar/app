@@ -1,5 +1,6 @@
 import type { Difficulty, Level, PieceId, Placement, Rect } from './types';
 import { PIECE_IDS } from './pieces';
+import { EXPERT_RAW } from './expertLevels';
 
 // Phase 1: original board — black obstacles stay fixed. Future packs can give each level its own obstacles.
 const PHASE1_OBSTACLES: Rect[] = [
@@ -45,7 +46,7 @@ const PHASE1: RawLevel[] = [
 
 const difficultyFor = (i: number): Difficulty => (i < 2 ? 'Beginner' : i < 5 ? 'Intermediate' : i < 8 ? 'Advanced' : 'Expert');
 
-export const LEVELS: Level[] = PHASE1.map((raw, i) => ({
+const ORIGINAL: Level[] = PHASE1.map((raw, i) => ({
   id: `p1-${String(i + 1).padStart(2, '0')}`,
   number: i + 1,
   pack: 'Phase 1 · Original Board',
@@ -58,3 +59,21 @@ export const LEVELS: Level[] = PHASE1.map((raw, i) => ({
   solution: raw.solution,
   clues: raw.fixed,
 }));
+
+export const EXPERT_PACK = 'Black Block Expert';
+
+const EXPERT: Level[] = EXPERT_RAW.map((raw, i) => ({
+  id: `bb-${String(i + 1).padStart(2, '0')}`,
+  number: ORIGINAL.length + i + 1,
+  pack: EXPERT_PACK,
+  name: `Black Block ${String(i + 1).padStart(2, '0')}`,
+  difficulty: 'Expert',
+  rows: 8,
+  cols: 8,
+  obstacles: raw.obstacles.map(([r, c, w, h]) => ({ r, c, w, h })),
+  pieces: PIECE_IDS,
+  solution: raw.solution.map(([id, r, c, w, h]) => ({ id, r, c, w, h })),
+  clues: [],
+}));
+
+export const LEVELS: Level[] = [...ORIGINAL, ...EXPERT];

@@ -1,5 +1,6 @@
 import { Download, Lock, Play, Volume2, VolumeX } from 'lucide-react';
-import { LEVELS } from '../engine/levels';
+import { EXPERT_PACK, LEVELS } from '../engine/levels';
+import type { Level } from '../engine/types';
 import { formatTime, isUnlocked, type Progress } from '../lib/storage';
 import { Stars } from './Stars';
 
@@ -7,6 +8,20 @@ interface Props {
   progress: Progress; muted: boolean; canInstall: boolean; isIos: boolean;
   onPlay: (index: number) => void; onToggleMute: () => void; onInstall: () => void;
 }
+
+const PACKS = [
+  { key: 'original', name: LEVELS[0].pack, note: 'Fixed black blocks · fewer clues each level' },
+  { key: 'expert', name: EXPERT_PACK, note: 'Black blocks move every level · no clues' },
+];
+
+const ObstacleMap = ({ level }: { level: Level }) => (
+  <div className="relative h-7 w-7 rounded-[4px] border border-line bg-raised" aria-hidden>
+    {level.obstacles.map((o, i) => (
+      <div key={i} className="absolute rounded-[1px] bg-slate-400/70"
+        style={{ left: `${(o.c / level.cols) * 100}%`, top: `${(o.r / level.rows) * 100}%`, width: `${(o.w / level.cols) * 100}%`, height: `${(o.h / level.rows) * 100}%` }} />
+    ))}
+  </div>
+);
 
 const Logo = () => (
   <div className="grid h-11 w-11 grid-cols-3 grid-rows-3 gap-[2px] rounded-xl border border-line bg-surface p-1.5">
@@ -48,11 +63,11 @@ export default function Home({ progress, muted, canInstall, isIos, onPlay, onTog
       </header>
 
       <section className="anim-fade-up mt-10 lg:mt-16" style={{ animationDelay: '.08s' }}>
-        <div className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-lime">Phase 1 · Original board</div>
+        <div className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-lime">Phase 1 · {LEVELS.length} levels</div>
         <h1 className="mt-3 max-w-2xl font-display text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl lg:text-6xl">
           Eight blocks.<br />Three obstacles.<br /><span className="text-muted">Zero gaps.</span>
         </h1>
-        <p className="mt-4 max-w-md text-sm text-muted sm:text-base">Drag, rotate and fit every coloured block into the 8×8 board around the fixed black pieces.</p>
+        <p className="mt-4 max-w-md text-sm text-muted sm:text-base">Drag, rotate and fit every coloured block into the 8×8 board around the black pieces — first on the original board, then with black blocks that move every level.</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button type="button" data-testid="continue-button" onClick={() => onPlay(continueIndex)}
             className="flex items-center gap-2 rounded-2xl bg-lime px-6 py-4 font-bold text-ink shadow-[0_10px_30px_rgba(163,230,53,.25)] transition-[transform,background-color] duration-150 hover:bg-lime/90 active:scale-[.97]">
@@ -66,10 +81,15 @@ export default function Home({ progress, muted, canInstall, isIos, onPlay, onTog
         {isIos && <p className="mt-4 text-xs text-muted">Tip: tap Share → “Add to Home Screen” in Safari to install BlockFit.</p>}
       </section>
 
-      <section className="mt-12">
-        <h2 className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-muted">Levels</h2>
+      {PACKS.map((pack) => (
+      <section key={pack.name} className="mt-12" data-testid={`pack-${pack.key}`}>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-mono text-[11px] font-bold uppercase tracking-[0.25em] text-muted">{pack.name}</h2>
+          <span className="text-xs text-muted">{pack.note}</span>
+        </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {LEVELS.map((l, i) => {
+            if (l.pack !== pack.name) return null;
             const unlocked = isUnlocked(progress, i);
             const rec = progress.levels[l.id];
             return (
@@ -83,10 +103,13 @@ export default function Home({ progress, muted, canInstall, isIos, onPlay, onTog
                 className={`anim-fade-up group relative flex min-h-[132px] flex-col justify-between rounded-2xl border p-4 text-left transition-[transform,border-color,background-color] duration-200
                   ${unlocked ? 'border-line bg-surface hover:-translate-y-0.5 hover:border-lime/60' : 'cursor-not-allowed border-line/50 bg-surface/40'}
                   ${rec?.completed ? 'border-lime/30' : ''}`}
-                style={{ animationDelay: `${0.12 + i * 0.035}s` }}
+                style={{ animationDelay: `${0.12 + Math.min(i % 10, 10) * 0.035}s` }}
               >
                 <div className="flex items-start justify-between">
-                  <span className={`font-display text-3xl font-black ${unlocked ? '' : 'text-line'}`}>{String(l.number).padStart(2, '0')}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className={`font-display text-3xl font-black ${unlocked ? '' : 'text-line'}`}>{String(l.number).padStart(2, '0')}</span>
+                    <ObstacleMap level={l} />
+                  </div>
                   {!unlocked ? <Lock className="h-4 w-4 text-muted" data-testid={`level-lock-${l.number}`} /> : rec?.completed ? <Stars count={rec.stars} size={13} testid={`level-stars-${l.number}`} /> : null}
                 </div>
                 <div>
@@ -101,6 +124,7 @@ export default function Home({ progress, muted, canInstall, isIos, onPlay, onTog
           })}
         </div>
       </section>
+      ))}
 
       <section className="mt-10 grid gap-3 text-xs text-muted sm:grid-cols-3">
         {[
