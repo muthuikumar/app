@@ -14,6 +14,8 @@ export interface Level {
   number: number;
   pack: string;
   name: string;
+  /** Optional display label overriding "Level NN" (e.g. daily puzzles). */
+  label?: string;
   difficulty: Difficulty;
   rows: number;
   cols: number;

@@ -14,7 +14,7 @@ import { PieceBody } from './Piece';
 import { ConfirmSolution, WinModal } from './WinModal';
 
 interface Props {
-  level: Level; isLast: boolean; muted: boolean;
+  level: Level; isLast: boolean; muted: boolean; streak?: number;
   onToggleMute: () => void; onExit: () => void; onNext: () => void;
   onWin: (levelId: string, stars: number, time: number, moves: number) => void;
 }
@@ -30,7 +30,7 @@ const useTrayCell = () => {
   return lg ? 13 : 8;
 };
 
-export default function GameScreen({ level, isLast, muted, onToggleMute, onExit, onNext, onWin }: Props) {
+export default function GameScreen({ level, isLast, muted, streak, onToggleMute, onExit, onNext, onWin }: Props) {
   const [s, dispatch] = useReducer(reducer, level, (l) => initState(l, loadSession(l.id)));
   const boardRef = useRef<HTMLDivElement>(null);
   const drag = useDrag(s, dispatch, boardRef);
@@ -141,7 +141,7 @@ export default function GameScreen({ level, isLast, muted, onToggleMute, onExit,
       )}
       {showWin && (
         <WinModal
-          levelNumber={level.number} stars={starsFor(s.hintsUsed, s.solutionViewed)} time={s.elapsed} moves={s.moves}
+          label={level.label ?? `Level ${level.number}`} streak={streak} stars={starsFor(s.hintsUsed, s.solutionViewed)} time={s.elapsed} moves={s.moves}
           hintsUsed={s.hintsUsed} solutionViewed={s.solutionViewed} isLast={isLast}
           onNext={onNext} onReplay={replay} onLevels={onExit}
         />

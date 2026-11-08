@@ -3,10 +3,12 @@ import { EXPERT_PACK, LEVELS } from '../engine/levels';
 import type { Level } from '../engine/types';
 import { formatTime, isUnlocked, type Progress } from '../lib/storage';
 import { Stars } from './Stars';
+import { DailyCard } from './DailyCard';
+import type { DailyState } from '../lib/daily';
 
 interface Props {
-  progress: Progress; muted: boolean; canInstall: boolean; isIos: boolean;
-  onPlay: (index: number) => void; onToggleMute: () => void; onInstall: () => void;
+  progress: Progress; daily: DailyState; dailyLevel: Level; muted: boolean; canInstall: boolean; isIos: boolean;
+  onPlay: (index: number) => void; onPlayDaily: () => void; onToggleMute: () => void; onInstall: () => void;
 }
 
 const PACKS = [
@@ -32,7 +34,7 @@ const Logo = () => (
   </div>
 );
 
-export default function Home({ progress, muted, canInstall, isIos, onPlay, onToggleMute, onInstall }: Props) {
+export default function Home({ progress, daily, dailyLevel, onPlayDaily, muted, canInstall, isIos, onPlay, onToggleMute, onInstall }: Props) {
   const solved = LEVELS.filter((l) => progress.levels[l.id]?.completed).length;
   const stars = LEVELS.reduce((n, l) => n + (progress.levels[l.id]?.stars ?? 0), 0);
   const nextIndex = LEVELS.findIndex((l, i) => isUnlocked(progress, i) && !progress.levels[l.id]?.completed);
@@ -80,6 +82,8 @@ export default function Home({ progress, muted, canInstall, isIos, onPlay, onTog
         </div>
         {isIos && <p className="mt-4 text-xs text-muted">Tip: tap Share → “Add to Home Screen” in Safari to install BlockFit.</p>}
       </section>
+
+      <DailyCard daily={daily} level={dailyLevel} onPlay={onPlayDaily} />
 
       {PACKS.map((pack) => (
       <section key={pack.name} className="mt-12" data-testid={`pack-${pack.key}`}>

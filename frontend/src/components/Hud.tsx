@@ -19,7 +19,7 @@ export const Hud = ({ s, muted, onToggleMute, onBack }: Props) => (
     </button>
     <div className="min-w-0 flex-1">
       <div className="flex items-center gap-2">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-lime">Level {String(s.level.number).padStart(2, '0')}</span>
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-lime">{s.level.label ?? `Level ${String(s.level.number).padStart(2, '0')}`}</span>
         <span data-testid="level-difficulty" className="hidden rounded-full border border-line px-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted sm:inline">{s.level.difficulty}</span>
       </div>
       <h1 data-testid="level-title" className="truncate font-display text-base font-black tracking-tight lg:text-2xl">{s.level.name}</h1>
