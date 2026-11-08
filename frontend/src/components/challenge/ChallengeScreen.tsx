@@ -13,7 +13,7 @@ import { saveReceived } from '../../lib/api';
 
 const toLevel = (ch: PublicChallenge): Level => ({
   id: `ch-${ch.shareId}`, number: 0, pack: 'Challenge', label: ch.creatorNickname ? `Challenge · by ${ch.creatorNickname}` : 'Friend challenge',
-  name: ch.title || 'Friend challenge', difficulty: 'Expert', rows: ch.board.rows, cols: ch.board.cols,
+  name: ch.title || 'Friend challenge', difficulty: (ch.difficulty?.label ?? 'Expert') as Level['difficulty'], rows: ch.board.rows, cols: ch.board.cols,
   obstacles: ch.obstacles.map(({ r, c, w, h }) => ({ r, c, w, h })), pieces: PIECE_IDS, solution: [], clues: [],
 });
 

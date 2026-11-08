@@ -22,6 +22,7 @@ Fresh modern redesign · Hint places & locks one correct piece · 3 hints/level 
 - 2026-06: Daily Puzzle — date-seeded expert layout (24 layouts × 8 board symmetries, lib/daily.ts), streak/best streak, 7-day tracker, countdown; separate from level progress. Tested (iteration_3, 100%).
 - 2026-06: Create & Challenge (v1.1) — creator places K1/K2/K3, server exact-cover solver check (SOLVABLE/UNSOLVABLE/UNKNOWN_TIMEOUT/INVALID), server-revalidated immutable publish (MongoDB, 96-bit share IDs), guest play /challenge/:id with server hints, geometric win, result card, share result, remix, My Challenges. Docs: /app/docs/CREATE_CHALLENGE.md. Backend tests 26 pass; E2E iteration_4 pass; minor fixes applied (idempotent complete, XFF, remix race, clock format).
 - 2026-06: Test My Puzzle — optional creator test-play of a solver-verified layout (no hints/solution, so no answer leak), test time can be published as "Creator solved it in mm:ss"; difficulty meter (Easy/Medium/Hard, estimated, with basis) on check, share panel and friend landing.
+- 2026-06: GridDare rebrand — navy/lime tokens, Montserrat/Poppins, tile-G SVG logo system + icons + OG card (scripts/brand_assets.py), splash screen, new home (Play Puzzles → /play, Create a Challenge, My Challenges with Created/Received tabs), branded share texts & result card. Storage keys unchanged (progress retained). iteration_5 all flows pass. Docs: /app/docs/BRAND.md.
 - Raw extraction kept at /app/memory/bb_raw.json
 
 ## Backlog

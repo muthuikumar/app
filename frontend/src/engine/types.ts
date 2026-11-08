@@ -6,7 +6,7 @@ export interface Placement extends Rect { id: PieceId }
 
 export interface PieceDef { id: PieceId; name: string; w: number; h: number }
 
-export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert' | 'Easy' | 'Medium' | 'Hard';
 
 /** A level is self-contained: board size, obstacles, pieces, solution and starter clues. */
 export interface Level {

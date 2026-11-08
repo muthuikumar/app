@@ -64,7 +64,7 @@ export default function Home({ progress, daily, dailyLevel, muted, canInstall, i
               <ArrowRight className="h-6 w-6 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Secondary testid="create-challenge-button" onClick={onCreate} icon={Swords} title="Create a Challenge" sub="Place 3 blocks, dare a friend" />
+              <Secondary testid="create-challenge-button" onClick={onCreate} icon={Swords} title="Create a Challenge" sub="Dare a friend" />
               <Secondary testid="my-challenges-button" onClick={onMine} icon={Inbox} title="My Challenges" sub="Created & received" />
             </div>
           </div>
