@@ -6,6 +6,10 @@ import { isMuted, setMuted } from './lib/sound';
 import GameScreen from './components/GameScreen';
 import Home from './components/Home';
 import { currentStreak, dailyLevel, loadDaily, recordDaily, todayKey, type DailyState } from './lib/daily';
+import { useRoute } from './lib/router';
+import CreateScreen from './components/create/CreateScreen';
+import ChallengeScreen from './components/challenge/ChallengeScreen';
+import MyChallenges from './components/challenge/MyChallenges';
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
@@ -20,6 +24,7 @@ export default function App() {
   const [dailyKey, setDailyKey] = useState(todayKey);
   const [muted, setMutedState] = useState(isMuted);
   const [installEvt, setInstallEvt] = useState<InstallEvent | null>(null);
+  const { pathname, params, navigate } = useRoute();
 
   useEffect(() => {
     const onPrompt = (e: Event) => { e.preventDefault(); setInstallEvt(e as InstallEvent); };
@@ -37,9 +42,15 @@ export default function App() {
   };
   const toggleMute = () => { setMuted(!muted); setMutedState(!muted); };
 
+  const challengeMatch = pathname.match(/^\/challenge\/([A-Za-z0-9_-]+)\/?$/);
+  if (challengeMatch) return <ChallengeScreen key={challengeMatch[1]} shareId={challengeMatch[1]} navigate={navigate} muted={muted} onToggleMute={toggleMute} />;
+  if (pathname.startsWith('/create')) return <CreateScreen key={params.get('remix') ?? 'new'} remixId={params.get('remix')} navigate={navigate} />;
+  if (pathname.startsWith('/mine')) return <MyChallenges navigate={navigate} />;
+
   if (playing === null) {
     return (
       <Home progress={progress} daily={daily} dailyLevel={dailyLevel(todayKey())} muted={muted}
+        onCreate={() => navigate('/create')} onMine={() => navigate('/mine')}
         onPlayDaily={() => { setDailyKey(todayKey()); setPlaying('daily'); }} canInstall={!!installEvt} isIos={isIos} onPlay={play} onToggleMute={toggleMute}
         onInstall={() => { installEvt?.prompt(); setInstallEvt(null); }} />
     );
@@ -57,7 +68,7 @@ export default function App() {
         onToggleMute={toggleMute}
         onExit={() => setPlaying(null)}
         onNext={() => setPlaying(null)}
-        onWin={(_id, stars, time, moves) => setDaily(recordDaily(loadDaily(), dailyKey, { stars, time, moves }))}
+        onWin={({ stars, time, moves }) => setDaily(recordDaily(loadDaily(), dailyKey, { stars, time, moves }))}
       />
     );
   }
@@ -72,7 +83,7 @@ export default function App() {
       onToggleMute={toggleMute}
       onExit={() => setPlaying(null)}
       onNext={() => { const n = Math.min(playing + 1, LEVELS.length - 1); setPlaying(n); update({ ...loadProgress(), lastLevel: n }); }}
-      onWin={(id, stars, time, moves) => update(recordWin(loadProgress(), id, stars, time, moves))}
+      onWin={({ levelId, stars, time, moves }) => update(recordWin(loadProgress(), levelId, stars, time, moves))}
     />
   );
 }

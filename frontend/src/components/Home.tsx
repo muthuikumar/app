@@ -1,4 +1,4 @@
-import { Download, Lock, Play, Volume2, VolumeX } from 'lucide-react';
+import { Download, Inbox, Lock, Play, Swords, Volume2, VolumeX } from 'lucide-react';
 import { EXPERT_PACK, LEVELS } from '../engine/levels';
 import type { Level } from '../engine/types';
 import { formatTime, isUnlocked, type Progress } from '../lib/storage';
@@ -8,7 +8,7 @@ import type { DailyState } from '../lib/daily';
 
 interface Props {
   progress: Progress; daily: DailyState; dailyLevel: Level; muted: boolean; canInstall: boolean; isIos: boolean;
-  onPlay: (index: number) => void; onPlayDaily: () => void; onToggleMute: () => void; onInstall: () => void;
+  onPlay: (index: number) => void; onPlayDaily: () => void; onCreate: () => void; onMine: () => void; onToggleMute: () => void; onInstall: () => void;
 }
 
 const PACKS = [
@@ -34,7 +34,7 @@ const Logo = () => (
   </div>
 );
 
-export default function Home({ progress, daily, dailyLevel, onPlayDaily, muted, canInstall, isIos, onPlay, onToggleMute, onInstall }: Props) {
+export default function Home({ progress, daily, dailyLevel, onPlayDaily, onCreate, onMine, muted, canInstall, isIos, onPlay, onToggleMute, onInstall }: Props) {
   const solved = LEVELS.filter((l) => progress.levels[l.id]?.completed).length;
   const stars = LEVELS.reduce((n, l) => n + (progress.levels[l.id]?.stars ?? 0), 0);
   const nextIndex = LEVELS.findIndex((l, i) => isUnlocked(progress, i) && !progress.levels[l.id]?.completed);
@@ -81,6 +81,18 @@ export default function Home({ progress, daily, dailyLevel, onPlayDaily, muted, 
           </div>
         </div>
         {isIos && <p className="mt-4 text-xs text-muted">Tip: tap Share → “Add to Home Screen” in Safari to install BlockFit.</p>}
+        <div className="mt-6 grid max-w-md grid-cols-2 gap-3">
+          <button type="button" data-testid="create-challenge-button" onClick={onCreate}
+            className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-orange-400/50 bg-orange-400/10 px-4 text-left transition-[background-color,transform] duration-150 hover:bg-orange-400/20 active:scale-[.98]">
+            <Swords className="h-6 w-6 shrink-0 text-orange-300" />
+            <span><span className="block text-sm font-bold">Create Challenge</span><span className="block text-[11px] text-muted">Design & send to a friend</span></span>
+          </button>
+          <button type="button" data-testid="my-challenges-button" onClick={onMine}
+            className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-line bg-surface px-4 text-left transition-[background-color,transform] duration-150 hover:bg-raised active:scale-[.98]">
+            <Inbox className="h-6 w-6 shrink-0 text-muted" />
+            <span><span className="block text-sm font-bold">My Challenges</span><span className="block text-[11px] text-muted">Plays & completions</span></span>
+          </button>
+        </div>
       </section>
 
       <DailyCard daily={daily} level={dailyLevel} onPlay={onPlayDaily} />

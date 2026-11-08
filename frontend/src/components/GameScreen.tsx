@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { Level } from '../engine/types';
+import type { Level, PieceId, PlacedMap, Placement } from '../engine/types';
 import { initState, reducer } from '../game/state';
 import { useDrag } from '../game/useDrag';
 import { filledCellCount, openCellCount, solutionMap, starsFor } from '../engine/engine';
@@ -13,10 +13,17 @@ import { Hud } from './Hud';
 import { PieceBody } from './Piece';
 import { ConfirmSolution, WinModal } from './WinModal';
 
+export interface WinInfo { levelId: string; stars: number; time: number; moves: number; hintsUsed: number; solutionViewed: boolean; placed: PlacedMap }
+
 interface Props {
-  level: Level; isLast: boolean; muted: boolean; streak?: number;
+  level: Level; isLast: boolean; muted: boolean; streak?: number; autoStart?: boolean;
   onToggleMute: () => void; onExit: () => void; onNext: () => void;
-  onWin: (levelId: string, stars: number, time: number, moves: number) => void;
+  onWin: (info: WinInfo) => void;
+  /** Remote hint provider (challenge mode). Defaults to the level's stored solution. */
+  requestHint?: (placed: PlacedMap, locked: PieceId[]) => Promise<{ target: Placement; evict: PieceId[] }>;
+  /** Remote solution reveal (challenge mode) — the solution is never shipped with the level. */
+  requestReveal?: () => Promise<Placement[]>;
+  renderWin?: (info: WinInfo, actions: { replay: () => void; exit: () => void }) => React.ReactNode;
 }
 
 const useTrayCell = () => {
@@ -30,14 +37,15 @@ const useTrayCell = () => {
   return lg ? 13 : 8;
 };
 
-export default function GameScreen({ level, isLast, muted, streak, onToggleMute, onExit, onNext, onWin }: Props) {
-  const [s, dispatch] = useReducer(reducer, level, (l) => initState(l, loadSession(l.id)));
+export default function GameScreen({ level, isLast, muted, streak, autoStart, onToggleMute, onExit, onNext, onWin, requestHint, requestReveal, renderWin }: Props) {
+  const [s, dispatch] = useReducer(reducer, level, (l) => initState(l, loadSession(l.id), autoStart));
+  const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const drag = useDrag(s, dispatch, boardRef);
   const [showWin, setShowWin] = useState(false);
   const [confirmSolution, setConfirmSolution] = useState(false);
   const trayCell = useTrayCell();
-  const solution = useMemo(() => solutionMap(level), [level]);
+  const solution = useMemo(() => solutionMap(s.level), [s.level]);
 
   useEffect(() => {
     const t = setInterval(() => { if (!document.hidden) dispatch({ type: 'TICK' }); }, 1000);
@@ -53,7 +61,7 @@ export default function GameScreen({ level, isLast, muted, streak, onToggleMute,
   useEffect(() => {
     if (!s.solved) return;
     sfx.win();
-    onWin(level.id, starsFor(s.hintsUsed, s.solutionViewed), s.elapsed, s.moves);
+    onWin(winInfo());
     setShowWin(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.solved]);
@@ -65,10 +73,26 @@ export default function GameScreen({ level, isLast, muted, streak, onToggleMute,
 
   const rotate = () => { if (s.selected) { dispatch({ type: 'ROTATE' }); drag.clearGhost(); sfx.rotate(); } };
   const undo = () => { dispatch({ type: 'UNDO' }); sfx.undo(); };
-  const hint = () => { dispatch({ type: 'HINT' }); sfx.hint(); };
+  const winInfo = (): WinInfo => ({ levelId: level.id, stars: starsFor(s.hintsUsed, s.solutionViewed), time: s.elapsed, moves: s.moves,
+    hintsUsed: s.hintsUsed, solutionViewed: s.solutionViewed, placed: s.placed });
+  const remote = async <T,>(fn: () => Promise<T>, onOk: (v: T) => void) => {
+    setBusy(true);
+    try { onOk(await fn()); }
+    catch (e) { dispatch({ type: 'INVALID', text: e instanceof Error ? e.message : 'Network problem — try again.' }); sfx.error(); }
+    finally { setBusy(false); }
+  };
+  const hint = () => {
+    if (!requestHint) { dispatch({ type: 'HINT' }); sfx.hint(); return; }
+    if (busy) return;
+    void remote(() => requestHint(s.placed, s.locked), (h) => { dispatch({ type: 'APPLY_HINT', target: h.target, evict: h.evict }); sfx.hint(); });
+  };
+  const showSolution = () => {
+    if (requestReveal && !s.level.solution.length) void remote(requestReveal, (sol) => dispatch({ type: 'SET_SOLUTION', solution: sol }));
+    else dispatch({ type: 'TOGGLE_SOLUTION' });
+  };
   const reset = () => { dispatch({ type: 'RESET' }); sfx.undo(); };
   const replay = () => { dispatch({ type: 'REPLAY' }); setShowWin(false); sfx.undo(); };
-  const toggleSolution = () => (s.showSolution || s.solutionViewed ? dispatch({ type: 'TOGGLE_SOLUTION' }) : setConfirmSolution(true));
+  const toggleSolution = () => (s.showSolution || s.solutionViewed ? showSolution() : setConfirmSolution(true));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -111,7 +135,7 @@ export default function GameScreen({ level, isLast, muted, streak, onToggleMute,
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
           <h2 className="mt-1 font-display text-lg font-black">Fit every coloured block</h2>
         </div>
-        <Controls s={s} onRotate={rotate} onUndo={undo} onHint={hint} onReset={reset} onSolution={toggleSolution} />
+        <Controls s={s} busy={busy} onRotate={rotate} onUndo={undo} onHint={hint} onReset={reset} onSolution={toggleSolution} />
         <Tray s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         <div className="hidden lg:block">
           <div className="h-2 overflow-hidden rounded-full bg-raised">
@@ -135,11 +159,12 @@ export default function GameScreen({ level, isLast, muted, streak, onToggleMute,
 
       {confirmSolution && (
         <ConfirmSolution
-          onConfirm={() => { setConfirmSolution(false); dispatch({ type: 'TOGGLE_SOLUTION' }); }}
+          onConfirm={() => { setConfirmSolution(false); showSolution(); }}
           onCancel={() => setConfirmSolution(false)}
         />
       )}
-      {showWin && (
+      {showWin && renderWin && renderWin(winInfo(), { replay, exit: onExit })}
+      {showWin && !renderWin && (
         <WinModal
           label={level.label ?? `Level ${level.number}`} streak={streak} stars={starsFor(s.hintsUsed, s.solutionViewed)} time={s.elapsed} moves={s.moves}
           hintsUsed={s.hintsUsed} solutionViewed={s.solutionViewed} isLast={isLast}

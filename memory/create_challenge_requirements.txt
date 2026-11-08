@@ -1,0 +1,118 @@
+BLOCKFITCREATE &amp; CHALLENGE
+Emergent development brief | Web App V1.1 | 08 November 2026
+Feature addition to the existing BlockFit browser game. Build on the current Level 1–10 application; do not restart or replace it.
+1. Goal and product outcome
+Enable any player to create a new valid packing puzzle by positioning three black rectangular obstacles on an 8×8 board, verify that all eight coloured pieces can fill the remaining cells, publish an immutable challenge link, and invite friends to solve it in a browser. A recipient can play immediately without login, share a result, and send a rematch.
+2. Reference assets and non-negotiable geometry
+Use the existing BlockFit Phase 1 web app and Phase1_Levels_01-10.json as input/reference. Preserve current Level 1–10 gameplay and progress.
+Board is 8 rows × 8 columns (64 cells), indexed from top-left at row 0, column 0.
+There are 3 distinct BLACK BLOCKS: K1 = 1×3 (area 3), K2 = 1×2 (area 2), K3 = 1×1 (area 1). Together they cover 6 cells. Allow 90° rotation for K1 and K2, if physically appropriate; make rotation rules configurable.
+Coloured blocks from existing JSON: A blue 3×3 (9), B blue 2×2 (4), C yellow 3×4 (12), D yellow 5×2 (10), E red 2×4 (8), F red 3×2 (6), G white 4×1 (4), H white 5×1 (5). Their total area is 58: board 64 minus black 6.
+All blocks occupy integer grid cells; no overlapping, out-of-bounds placement, or partial coverage. Coloured blocks may rotate by 90° as configured; no reflection needed for rectangles.
+Do NOT model the obstacle as three arbitrary single black cells. The user places exactly the three actual blocks, whose footprints are 3, 2, and 1 cells.
+3. Primary navigation and user journeys
+Entry
+Flow
+Play Levels
+Keep current Levels 1–10 and existing navigation.
+Create Challenge
+Home &gt; Create Challenge &gt; Position K1/K2/K3 &gt; Check &gt; Preview &gt; Publish &gt; Share.
+Receive Challenge
+Open deep link &gt; Landing card &gt; Play Now (guest) &gt; Solve &gt; Result &gt; Reply/rematch.
+My Challenges
+My published challenges, plays, completions and share again; guest session records where available.
+4. Creator interface specification
+Display an 8×8 board with subtle cell boundaries, and a tray containing exactly K1 (black 1×3), K2 (black 1×2), K3 (black 1×1).
+Drag-and-drop from tray to board, snap to cells, tap to select and rotate 90°, and permit keyboard/pointer input on desktop. Mobile touch must not scroll the page during dragging.
+Show placement state 0/3 → 3/3. Each piece can be moved after placement. Include Undo, Reset, Check Puzzle and clear instruction text.
+Disable Check until all black blocks are placed validly. Show clear inline errors for collisions and bounds; do not silently auto-correct.
+On Check, invoke solver on actual black-cell footprints. Show Checking state, then Solvable / No Solution / Validation Error / Timeout.
+If solvable, show difficulty as Estimated only, plus number of solutions if solver can fully enumerate it within resource limits. Offer Test My Puzzle (optional), Create Challenge and Adjust Blocks.
+Before Publish allow optional nickname (guest), optional challenge title, and optional message. Sanitise all text and limit length. Publish must create server record.
+Publish returns a secure unguessable public URL and native share action when supported; otherwise Copy Link and WhatsApp sharing shortcut.
+5. Puzzle solver — required correctness
+Build a pure, deterministic solver module independent from React UI. For a given fixed obstacle mask and piece geometry, solve an exact-cover / backtracking packing problem with each coloured piece used exactly once; fill every unblocked grid cell once. Use MRV/most-constrained-empty-cell heuristic, precomputed legal placements, and timeout/iteration safety limits.
+Validation: black pieces do not overlap, lie entirely within the board, and occupy exactly 6 cells; all coloured piece areas total 58.
+Solve for ANY legal black-block arrangement; do not rely on answers stored for the original 10 levels.
+Check result: SOLVABLE if at least one valid complete placement is found; UNSOLVABLE only after exhaustive search; UNKNOWN_TIMEOUT if time limit hit. Never report a timeout as unsolvable.
+Store one server-side reference solution for hints/admin test, but NEVER expose it in the public challenge JSON/API before the player wins or explicitly reveals the solution.
+Count solutions only when explicitly requested or affordable. UI must distinguish exact count, lower bound (e.g. 10+), and unknown count.
+A unique answer is not automatically hard. For MVP, use calibrated difficulty bands and label as estimates; refine with completion rates, average time, and hint usage.
+6. Challenge play experience
+Deep link /challenge/:shareId opens without account creation. Show creator nickname/title, difficulty (if assessed), rules, Play Now. Do not reveal answer.
+Use the normal 8×8 packing board with the saved black blocks fixed. Show all eight coloured blocks in the tray. Player drags, snaps and rotates; supports undo/reset and responsive touch controls.
+Do not allow coloured blocks to cover black blocks or other coloured blocks. Provide visible feedback but no premature success.
+Start elapsed timer when play begins (not when page loads). Store measured elapsed time; distinguish pauses/background tab and describe timing policy. Count accepted piece placements/moves and hint use consistently.
+Success means all 58 non-black cells are occupied without overlap, by the eight required pieces exactly once. Validate board geometry rather than comparing to the creator's cached solution.
+On completion show success card: challenge nickname, elapsed time, moves, hints, shareable link/result, Create Rematch, and Try Another Challenge. If sharing to the creator, request consent before sending identifying information.
+Guest player can play and share without registration. Offer optional sign-in only for durable identity, history and later leaderboards.
+7. Viral loop, privacy and fair play
+Primary loop: Create → Check → Publish → Share → Guest Solve → Result → Remix / Rematch → Share.
+Share landing preview should contain metadata/title without revealing solution; use URL unfurl/Open Graph image if supported.
+Result-sharing buttons should use Web Share API with clipboard fallback. Generate example message: “I solved your BlockFit puzzle in 02:34. Your turn: [link]”. Do not fabricate results.
+Creator may see aggregate metrics (opens/starts/completions) and player-submitted nicknames only after user consent; avoid leaking anonymous visitors’ contact info.
+Do not auto-send WhatsApp messages or notifications. Player explicitly taps Share/Copy and selects recipient.
+Prevent easy cheating in leaderboards by treating guest times as friendly/unverified; allow server timestamp auditing later. Do not block fun casual guest play.
+8. Data model and API proposal
+Entity
+Suggested fields
+Challenge
+id, shareId, schemaVersion, boardRows, boardCols, blackPlacements[{pieceId,row,col,rotation}], solutionHash/referenceSolutionServerOnly, difficultyEstimate, creatorGuestId/userId, creatorNickname, title, status, createdAt
+Attempt
+id, challengeId, playerGuestId/userId, playerNicknameOptional, status, startedAt, completedAt, elapsedMs, moves, hintsUsed, shareConsent
+Event (optional)
+challengeId, type=opened/started/completed, createdAt, privacy-safe session key
+Suggested endpoints: POST /api/challenges/check (rate-limited solver validation); POST /api/challenges (server revalidates and publishes); GET /api/challenges/:shareId (public-safe fields only); POST /api/challenges/:shareId/attempts; PATCH /api/attempts/:id/progress or completion; GET /api/challenges/mine via guest token/auth. API shape is indicative; use the stack Emergent supports best.
+Use a hosted database such as Supabase/Postgres if supported by existing project architecture. Persist published challenges centrally: localStorage-only links are not sufficient for friend sharing. Use nonsequential unguessable share IDs, server-side validation and input limits.
+9. Example canonical challenge payload
+{  "schemaVersion": "1.1",  "board": { "rows": 8, "cols": 8 },  "blackPlacements": [    { "pieceId": "K1", "row": 0, "col": 0, "rotation": 0 },    { "pieceId": "K2", "row": 4, "col": 2, "rotation": 90 },    { "pieceId": "K3", "row": 4, "col": 7, "rotation": 0 }  ],  "creatorNickname": "Puzzle Maker",  "title": "Beat My Brain"}
+This is an illustrative layout, not a claimed verified puzzle. The solver must check it before publishing.
+10. Screens and UX direction
+Home: Play Levels | Create Challenge | My Challenges. Keep a clean, bright family-friendly design and clear oversized tap targets.
+Creator: board prominent; black piece tray; instructions; Check CTA; reusable responsive component for board geometry.
+Check result: verified status, explanatory text, difficulty estimate and Publish CTA. Clear failure recovery and no stale status after obstacle movements.
+Challenge landing: title/nickname, “Play as Guest”, simple instructions, optional nickname. Avoid authentication wall.
+Gameplay: board, coloured piece tray, rotate, undo, reset, hint, timer and hint indicator. Respect smaller iPhone screens and screen readers.
+Win: actual time/move stats, Share Result and “Remix &amp; Challenge Back”.
+11. Implementation stages
+Milestone
+Deliverable / exit requirement
+M1: Geometry
+Existing Levels 1–10 preserved; reusable grid, black piece placements with rotation; automated geometry tests.
+M2: Check
+Solver integrated; solvable, unsolvable, and timeout states proven with tests; no fake green checks.
+M3: Publish
+Backend persistence; public URL opens on another browser/device; API does not leak solution.
+M4: Challenge
+Guest play, accepted input controls, correct win detection, saved result and share/rematch.
+M5: QA &amp; Deploy
+Mobile Safari/Chrome + desktop tested; responsive layout; production URL and source delivered.
+12. Acceptance tests — must demonstrate
+All ten existing Phase 1 levels still open and remain playable.
+Cannot Check with fewer than three black pieces.
+Cannot overlap K1/K2/K3; rejects out-of-bounds / stale placement.
+Black K1 and K2 rotate correctly with dimension swapping.
+Check uses geometry and exact-cover logic; known solvable fixture passes.
+Known impossible legal obstacle layout is labelled unsolvable (after exhaustive solver search).
+Timeout result is Unknown / Try Again, never “Impossible”.
+Moving a black piece invalidates the previous solvability result and Publish permission.
+Publishing reruns validation on the server; tampered client requests rejected.
+Shared URL works in an incognito browser on another device without login.
+Share link reveals no reference solution in page/API data.
+Completing with a different valid packing arrangement still wins.
+Undo, reset, rotation and drag all work on touch and mouse.
+Player can share actual results, without auto-messaging anybody.
+Friend can remix the black layout, recheck it and publish a new link.
+Published challenges survive page refresh, browser closure and redeployment.
+Accessible labels, responsive iPhone layout, proper loading/failed-network states.
+Challenge IDs are unguessable, text is sanitised, solver and publish endpoints rate-limited.
+13. Explicit scope exclusions for first release
+Do not build native iOS/Android apps yet; do not add mandatory registration, in-app payments, chat, competitive money prizes, push notifications, public rankings or automatic difficulty guarantees. These belong to later releases.
+14. Final instructions to Emergent (copy/paste)
+Use the existing BlockFit React web/PWA project and attached level data. Add a new “Create &amp; Challenge” mode with the exact 8×8 geometry and three black blocks K1 1×3, K2 1×2, K3 1×1; allow users to place/rotate obstacles, check solvability using a real exact-cover solver, and publish only server-validated solvable puzzles. Store each challenge and return a public share link. Friends must open the link and play as guests with the eight coloured pieces, complete the puzzle using geometric win validation, see actual time/moves/hints, and share results or create a rematch. Preserve existing Levels 1–10. Build and demonstrate the full round-trip create → check → publish → open in separate browser → solve → result → remix. Add automated solver tests and cross-device UI tests. Do not claim completion until a working live URL and source code are supplied.
+15. Handover expected from Emergent
+Live URL for staging and, if requested, production; repository/source code and setup instructions.
+Database schema/migrations, environment variables list, and documented deployment method.
+Automated test output with solvable, unsolvable, timeout and full challenge flow examples.
+Short screen recording or screenshots of creator mode, check result, shared challenge, and success screen.
+Known limitations and next-phase backlog (group challenges, opt-in creator profile, leaderboard, daily challenges).

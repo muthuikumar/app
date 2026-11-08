@@ -1,4 +1,4 @@
-import type { Level, PieceId, PlacedMap, Rect } from '../engine/types';
+import type { Level, PieceId, PlacedMap, Placement, Rect } from '../engine/types';
 import { PIECES } from '../engine/pieces';
 import { cluePlacements, findHint, isRotated, isSolved, isValidPlacement } from '../engine/engine';
 
@@ -39,17 +39,20 @@ export type Action =
   | { type: 'RESET' }
   | { type: 'REPLAY' }
   | { type: 'HINT' }
+  | { type: 'APPLY_HINT'; target: Placement; evict: PieceId[] }
+  | { type: 'SET_SOLUTION'; solution: Placement[] }
   | { type: 'TOGGLE_SOLUTION' }
   | { type: 'TICK' };
 
 const INTRO = 'Drag a piece onto the board, or tap a piece then tap a square.';
 
-export function initState(level: Level, saved?: SavedSession | null): GameState {
+export function initState(level: Level, saved?: SavedSession | null, autoStart = false): GameState {
   const base: GameState = {
     level, placed: cluePlacements(level), locked: [...level.clues], rotated: {}, selected: null, history: [],
     moves: 0, hintsUsed: 0, solutionViewed: false, showSolution: false, solved: false, elapsed: 0, started: false,
     lastHint: null, errorTick: 0, message: { text: INTRO, kind: 'info' },
   };
+  base.started = autoStart;
   if (saved && saved.levelId === level.id) {
     const { levelId, ...rest } = saved;
     return { ...base, ...rest, message: { text: 'Welcome back — your board was saved.', kind: 'info' } };
@@ -66,6 +69,10 @@ const without = (placed: PlacedMap, ids: PieceId[]) => {
 export function reducer(s: GameState, a: Action): GameState {
   if (a.type === 'LOAD') return initState(a.level, a.saved);
   if (a.type === 'TICK') return s.started && !s.solved ? { ...s, elapsed: s.elapsed + 1 } : s;
+  if (a.type === 'SET_SOLUTION') {
+    return { ...s, level: { ...s.level, solution: a.solution }, showSolution: true, solutionViewed: s.solutionViewed || !s.solved, selected: null,
+      message: { text: 'Solution preview — tap Hide to return to your board.', kind: 'info' } };
+  }
   if (a.type === 'TOGGLE_SOLUTION') {
     const showSolution = !s.showSolution;
     return { ...s, showSolution, solutionViewed: s.solutionViewed || (showSolution && !s.solved), selected: null,
@@ -115,15 +122,21 @@ export function reducer(s: GameState, a: Action): GameState {
       if (s.hintsUsed >= MAX_HINTS) return { ...s, message: { text: 'No hints left on this level.', kind: 'error' } };
       const hint = findHint(s.level, s.placed, s.locked);
       if (!hint) return { ...s, message: { text: 'Every piece is already where it belongs.', kind: 'info' } };
-      const { id, ...rect } = hint.target;
-      const placed = { ...without(s.placed, hint.evict), [id]: rect };
-      const solved = isSolved(s.level, placed);
-      return { ...s, placed, locked: [...s.locked, id], history: [], hintsUsed: s.hintsUsed + 1, started: true, solved, lastHint: id,
-        selected: s.selected && (s.selected === id || hint.evict.includes(s.selected)) ? null : s.selected,
-        rotated: { ...s.rotated, [id]: isRotated(id, rect) },
-        message: solved ? { text: 'Perfect fit! Level complete.', kind: 'success' }
-          : { text: `Hint: ${PIECES[id].name} locked into place${hint.evict.length ? ` (moved ${hint.evict.join(', ')} back to the tray)` : ''}.`, kind: 'success' } };
+      return applyHint(s, hint.target, hint.evict);
     }
+    case 'APPLY_HINT':
+      return applyHint(s, a.target, a.evict);
   }
   return s;
+}
+
+function applyHint(s: GameState, target: Placement, evict: PieceId[]): GameState {
+  const { id, ...rect } = target;
+  const placed = { ...without(s.placed, [...evict, id]), [id]: rect };
+  const solved = isSolved(s.level, placed);
+  return { ...s, placed, locked: [...s.locked, id], history: [], hintsUsed: s.hintsUsed + 1, started: true, solved, lastHint: id,
+    selected: s.selected && (s.selected === id || evict.includes(s.selected)) ? null : s.selected,
+    rotated: { ...s.rotated, [id]: isRotated(id, rect) },
+    message: solved ? { text: 'Perfect fit! Level complete.', kind: 'success' }
+      : { text: `Hint: ${PIECES[id].name} locked into place${evict.length ? ` (moved ${evict.join(', ')} back to the tray)` : ''}.`, kind: 'success' } };
 }
