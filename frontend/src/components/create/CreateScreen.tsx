@@ -150,7 +150,7 @@ export default function CreateScreen({ remixId, navigate, muted, onToggleMute }:
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6">
           <button type="button" data-testid="check-puzzle-button" onClick={runCheck} disabled={count < 3 || checking}
-            className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-lime px-5 text-base font-black text-ink shadow-[0_10px_30px_rgba(163,230,53,.25)] transition-[transform,background-color,opacity] duration-150 hover:bg-lime/90 active:scale-[.98] disabled:opacity-40 disabled:shadow-none">
+            className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-lime px-5 text-base font-extrabold text-ink shadow-[0_10px_30px_rgba(200,245,66,.25)] transition-[transform,background-color,opacity] duration-150 hover:bg-lime/90 active:scale-[.98] disabled:opacity-40 disabled:shadow-none">
             {checking ? <><Loader2 className="h-5 w-5 animate-spin" /> Checking…</> : <><ShieldCheck className="h-5 w-5" /> Check puzzle</>}
           </button>
           {count < 3 && <p className="-mt-2 text-center text-xs text-muted">Place all three black blocks to enable Check.</p>}

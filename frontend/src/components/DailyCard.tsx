@@ -42,7 +42,7 @@ export const DailyCard = ({ daily, level, onPlay }: { daily: DailyState; level: 
           <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300">
             <CalendarDays className="h-3.5 w-3.5" /> {level.label}
           </div>
-          <h2 data-testid="daily-title" className="mt-1 truncate font-display text-xl font-black tracking-tight sm:text-2xl">Daily Puzzle</h2>
+          <h2 data-testid="daily-title" className="mt-1 truncate font-display text-xl font-extrabold tracking-tight sm:text-2xl">Daily Puzzle</h2>
           <p className="truncate text-xs text-muted">New expert layout every day</p>
           <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs">
             <span data-testid="daily-streak" className="flex items-center gap-1 rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 font-bold text-orange-300">

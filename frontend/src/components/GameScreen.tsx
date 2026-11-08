@@ -112,7 +112,7 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
     <div data-testid="game-screen" className="relative z-10 mx-auto flex h-[100dvh] max-w-6xl flex-col justify-center overflow-hidden px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-[max(4px,env(safe-area-inset-top))] lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-10 lg:px-8">
       <section className="flex min-h-0 flex-col items-center lg:gap-4">
         <div className="w-full lg:max-w-[600px]"><Hud s={s} muted={muted} onToggleMute={onToggleMute} onBack={onExit} /></div>
-        <p data-testid="game-message" className={`flex h-7 w-full items-center justify-center truncate text-center text-xs font-medium lg:text-sm ${msgColor}`}>{s.message.text}</p>
+        <p data-testid="game-message" className={`h-7 w-full truncate px-1 text-center text-xs font-medium leading-7 lg:text-sm ${msgColor}`}>{s.message.text}</p>
         <div className="board-size">
           <Board
             ref={boardRef}
@@ -133,7 +133,7 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
       <aside className="mt-2 flex flex-col gap-2 lg:mt-0 lg:gap-4 lg:rounded-3xl lg:border lg:border-line lg:bg-surface/80 lg:p-6 lg:backdrop-blur-xl">
         <div className="hidden lg:block">
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
-          <h2 className="mt-1 font-display text-lg font-black">Fit every coloured block</h2>
+          <h2 className="mt-1 font-display text-lg font-extrabold">Fit every coloured block</h2>
         </div>
         <Controls s={s} busy={busy} noAssist={noAssist} onRotate={rotate} onUndo={undo} onHint={hint} onReset={reset} onSolution={toggleSolution} />
         <Tray s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />

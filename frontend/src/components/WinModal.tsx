@@ -18,7 +18,7 @@ const Stat = ({ label, value, testid }: { label: string; value: string | number;
 export const WinModal = ({ label, streak, stars, time, moves, hintsUsed, solutionViewed, isLast, onNext, onReplay, onLevels }: Props) => (
   <Modal testid="win-modal">
     <div className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-lime">{label} cleared</div>
-    <h2 className="mt-1 font-display text-3xl font-black tracking-tight">{streak !== undefined ? 'Daily solved!' : isLast ? 'Every level complete!' : 'Perfect fit!'}</h2>
+    <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">{streak !== undefined ? 'Daily solved!' : isLast ? 'Every level complete!' : 'Perfect fit!'}</h2>
     <div className="my-5 flex justify-center"><Stars count={stars} size={44} animate testid="win-stars" /></div>
     <div className="grid grid-cols-3 gap-2">
       <Stat label="Time" value={formatTime(time)} testid="win-time" />
@@ -43,7 +43,7 @@ export const WinModal = ({ label, streak, stars, time, moves, hintsUsed, solutio
 
 export const ConfirmSolution = ({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) => (
   <Modal testid="solution-confirm-modal">
-    <h2 className="font-display text-2xl font-black tracking-tight">Reveal the solution?</h2>
+    <h2 className="font-display text-2xl font-extrabold tracking-tight">Reveal the solution?</h2>
     <p className="mt-2 text-sm text-muted">Peeking caps this level at 1 star. Your board stays as it is.</p>
     <div className="mt-4">
       <ModalButton testid="solution-confirm-button" primary onClick={onConfirm}>Show solution</ModalButton>

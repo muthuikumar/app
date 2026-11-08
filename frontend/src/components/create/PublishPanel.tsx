@@ -26,7 +26,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
 
   return (
     <div data-testid="publish-panel" className="anim-fade-up flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-      <div className="font-display text-lg font-black">Create challenge</div>
+      <div className="font-display text-lg font-extrabold">Create challenge</div>
       <Field label="Your nickname (optional)" value={nickname} onChange={setNickname} max={24} testid="publish-nickname-input" placeholder="Puzzle Maker" />
       <Field label="Challenge title (optional)" value={title} onChange={setTitle} max={48} testid="publish-title-input" placeholder="Beat My Brain" />
       <Field label="Message (optional)" value={message} onChange={setMessage} max={160} testid="publish-message-input" multiline placeholder="Bet you can't solve this one!" />
@@ -47,7 +47,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
 
 export const SharePanel = ({ shareId, challenge, navigate, onCreateAnother }: { shareId: string; challenge: PublicChallenge; navigate: Navigate; onCreateAnother: () => void }) => {
   const url = challengeUrl(shareId);
-  const text = `${challenge.creatorNickname ? `${challenge.creatorNickname} challenges you` : 'I challenge you'} to solve my BlockFit puzzle${challenge.title ? ` “${challenge.title}”` : ''}: ${url}`;
+  const text = `I made a GridDare puzzle for you${challenge.title ? ` — “${challenge.title}”` : ''}. Can you solve it? ${url}`;
   const [status, setStatus] = useState('');
   const say = (o: string) => setStatus(o === 'copied' ? 'Link copied to clipboard.' : o === 'shared' ? 'Shared!' : o === 'failed' ? 'Copy failed — select the link and copy it manually.' : '');
 
@@ -56,7 +56,7 @@ export const SharePanel = ({ shareId, challenge, navigate, onCreateAnother }: { 
       <div className="flex items-center gap-4 rounded-3xl border border-lime/40 bg-lime/5 p-5">
         <MiniBoard obstacles={challenge.obstacles} size="w-20" />
         <div className="min-w-0">
-          <div className="font-display text-xl font-black">{challenge.title || 'Your challenge'}</div>
+          <div className="font-display text-xl font-extrabold">{challenge.title || 'Your challenge'}</div>
           <div className="text-xs text-muted">Verified solvable by the solver</div>
           <div className="mt-2"><DifficultyMeter testid="share-difficulty" label={challenge.difficulty?.label} compact /></div>
         </div>
@@ -66,7 +66,7 @@ export const SharePanel = ({ shareId, challenge, navigate, onCreateAnother }: { 
         <div data-testid="share-url" className="select-all break-all font-mono text-sm text-lime">{url}</div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <ActionButton testid="share-native-button" variant="primary" onClick={async () => say(await shareOrCopy({ title: 'BlockFit challenge', text, url }))}><Share2 className="h-4 w-4" /> Share</ActionButton>
+        <ActionButton testid="share-native-button" variant="primary" onClick={async () => say(await shareOrCopy({ title: 'GridDare challenge', text, url }))}><Share2 className="h-4 w-4" /> Share</ActionButton>
         <ActionButton testid="share-copy-button" onClick={async () => say(await copyText(url))}><Copy className="h-4 w-4" /> Copy link</ActionButton>
         <ActionButton testid="share-whatsapp-button" href={whatsappUrl(text)}><MessageCircle className="h-4 w-4" /> WhatsApp</ActionButton>
         <ActionButton testid="share-open-button" onClick={() => navigate(`/challenge/${shareId}`)}><ExternalLink className="h-4 w-4" /> Open</ActionButton>

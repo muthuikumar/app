@@ -5,6 +5,7 @@ import { isUnlocked, loadProgress, recordWin, saveProgress, type Progress } from
 import { isMuted, setMuted } from './lib/sound';
 import GameScreen from './components/GameScreen';
 import Home from './components/Home';
+import LevelsScreen from './components/LevelsScreen';
 import { currentStreak, dailyLevel, loadDaily, recordDaily, todayKey, type DailyState } from './lib/daily';
 import { useRoute } from './lib/router';
 import CreateScreen from './components/create/CreateScreen';
@@ -13,7 +14,7 @@ import MyChallenges from './components/challenge/MyChallenges';
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
-if (import.meta.env.DEV) LEVELS.flatMap(validateLevel).forEach((e) => console.error('[BlockFit level data]', e));
+if (import.meta.env.DEV) LEVELS.flatMap(validateLevel).forEach((e) => console.error('[GridDare level data]', e));
 
 const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
 
@@ -48,10 +49,11 @@ export default function App() {
   if (pathname.startsWith('/mine')) return <MyChallenges navigate={navigate} />;
 
   if (playing === null) {
+    if (pathname.startsWith('/play')) return <LevelsScreen progress={progress} muted={muted} onPlay={play} onBack={() => navigate('/')} onToggleMute={toggleMute} />;
     return (
       <Home progress={progress} daily={daily} dailyLevel={dailyLevel(todayKey())} muted={muted}
-        onCreate={() => navigate('/create')} onMine={() => navigate('/mine')}
-        onPlayDaily={() => { setDailyKey(todayKey()); setPlaying('daily'); }} canInstall={!!installEvt} isIos={isIos} onPlay={play} onToggleMute={toggleMute}
+        onCreate={() => navigate('/create')} onMine={() => navigate('/mine')} onPlayPuzzles={() => navigate('/play')}
+        onPlayDaily={() => { setDailyKey(todayKey()); setPlaying('daily'); }} canInstall={!!installEvt} isIos={isIos} onToggleMute={toggleMute}
         onInstall={() => { installEvt?.prompt(); setInstallEvt(null); }} />
     );
   }

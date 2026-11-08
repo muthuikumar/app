@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react';
 import type { Rect } from '../engine/types';
+import { GMark } from './brand/Logo';
 
 export const PageShell = ({ title, kicker, onBack, children, testid }: {
   title: string; kicker: string; onBack: () => void; children: React.ReactNode; testid: string;
@@ -10,10 +11,11 @@ export const PageShell = ({ title, kicker, onBack, children, testid }: {
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-raised transition-colors hover:bg-line">
         <ChevronLeft className="h-5 w-5" />
       </button>
-      <div className="min-w-0">
-        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-lime">{kicker}</div>
-        <h1 className="truncate font-display text-xl font-black tracking-tight lg:text-3xl">{title}</h1>
+      <div className="min-w-0 flex-1">
+        <div className="font-display text-[10px] font-bold uppercase tracking-[0.2em] text-lime">{kicker}</div>
+        <h1 className="truncate font-display text-xl font-extrabold tracking-tight lg:text-3xl">{title}</h1>
       </div>
+      <a href="/" data-testid="nav-home-logo" aria-label="GridDare home" className="shrink-0 rounded-lg p-1 transition-opacity hover:opacity-80"><GMark size={28} /></a>
     </header>
     {children}
   </div>

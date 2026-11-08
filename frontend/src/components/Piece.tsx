@@ -14,7 +14,7 @@ export const PieceBody = ({ id, w, h, locked, showLabel = true }: Props) => (
       }}
     />
     {showLabel && (
-      <span className="absolute inset-0 flex items-center justify-center font-display text-[clamp(10px,3vw,18px)] font-black opacity-80">{id}</span>
+      <span className="absolute inset-0 flex items-center justify-center font-display text-[clamp(10px,3vw,18px)] font-extrabold opacity-80">{id}</span>
     )}
     {locked && <Lock className="absolute right-1 top-1 h-3 w-3 opacity-80" strokeWidth={3} />}
   </div>

@@ -22,7 +22,7 @@ export const Hud = ({ s, muted, onToggleMute, onBack }: Props) => (
         <span className="truncate font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-lime">{s.level.label ?? `Level ${String(s.level.number).padStart(2, '0')}`}</span>
         <span data-testid="level-difficulty" className="hidden rounded-full border border-line px-1.5 text-[9px] font-semibold uppercase tracking-wider text-muted sm:inline">{s.level.difficulty}</span>
       </div>
-      <h1 data-testid="level-title" className="truncate font-display text-base font-black tracking-tight lg:text-2xl">{s.level.name}</h1>
+      <h1 data-testid="level-title" className="truncate font-display text-base font-extrabold tracking-tight lg:text-2xl">{s.level.name}</h1>
     </div>
     <Chip testid="timer-display" icon={<Timer className="h-3.5 w-3.5 text-muted" />} value={formatTime(s.elapsed)} />
     <Chip testid="move-counter" icon={<Footprints className="h-3.5 w-3.5 text-muted" />} value={s.moves} />

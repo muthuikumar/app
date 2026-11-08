@@ -15,7 +15,7 @@ export const testLevel = (placements: BlackMap): Level => ({
 export const TestWinModal = ({ seconds, moves, onBack, onPublish }: { seconds: number; moves: number; onBack: () => void; onPublish: () => void }) => (
   <Modal testid="test-win-modal">
     <Trophy className="mx-auto h-10 w-10 text-amber-400" />
-    <h2 className="mt-2 font-display text-3xl font-black tracking-tight">You solved your puzzle!</h2>
+    <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight">You solved your puzzle!</h2>
     <p className="mt-2 text-sm text-muted">
       Time <b data-testid="test-win-time" className="font-mono text-slate-100">{fmtClock(seconds * 1000)}</b> · <b className="font-mono text-slate-100">{moves}</b> moves.
       You can show this time to friends as a target.

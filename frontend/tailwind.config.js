@@ -4,16 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0B0F19',
-        surface: '#151C2C',
-        raised: '#1C2538',
-        line: '#2A364F',
-        muted: '#94A3B8',
-        lime: '#A3E635',
+        ink: '#0B1220',
+        surface: '#121B2E',
+        raised: '#1A2540',
+        line: '#2C3A55',
+        slate: '#475569',
+        muted: '#CBD5E1',
+        lime: '#C8F542',
       },
       fontFamily: {
-        display: ['Chivo', 'system-ui', 'sans-serif'],
-        body: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        display: ['Montserrat', 'system-ui', 'sans-serif'],
+        body: ['Poppins', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
     },

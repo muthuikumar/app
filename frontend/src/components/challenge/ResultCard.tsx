@@ -6,6 +6,7 @@ import { api, ApiError, challengeUrl, type CompletionResult, type PublicChalleng
 import { shareOrCopy } from '../../lib/router';
 import { Modal } from '../Modal';
 import { ActionButton, fmtClock } from '../ui';
+import { GMark } from '../brand/Logo';
 
 interface Props {
   challenge: PublicChallenge; attempt: StoredAttempt; info: WinInfo; placements: Placement[];
@@ -39,8 +40,8 @@ export const ResultCard = ({ challenge, attempt, info, placements, onSaved, onRe
   const share = async () => {
     if (!result) return;
     const url = challengeUrl(challenge.shareId);
-    const text = `I solved ${who} BlockFit puzzle in ${fmtClock(result.elapsedMs)}${result.hintsUsed ? ` with ${result.hintsUsed} hint${result.hintsUsed > 1 ? 's' : ''}` : ''}. Your turn: ${url}`;
-    const o = await shareOrCopy({ title: 'BlockFit result', text, url });
+    const text = `I solved ${who} GridDare puzzle in ${fmtClock(result.elapsedMs)}${result.hintsUsed ? ` with ${result.hintsUsed} hint${result.hintsUsed > 1 ? 's' : ''}` : ''}. Your turn: ${url}`;
+    const o = await shareOrCopy({ title: 'GridDare result', text, url });
     setStatus(o === 'copied' ? 'Result copied — paste it to whoever you like.' : o === 'shared' ? 'Shared!' : o === 'failed' ? 'Could not copy.' : '');
   };
   const saveConsent = async (value: boolean) => {
@@ -50,10 +51,15 @@ export const ResultCard = ({ challenge, attempt, info, placements, onSaved, onRe
 
   return (
     <Modal testid="challenge-result-card">
-      <Trophy className="mx-auto h-10 w-10 text-amber-400" />
-      <div className="mt-2 font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-lime">{challenge.title || 'Friend challenge'}</div>
-      <h2 className="mt-1 font-display text-3xl font-black tracking-tight">Challenge solved!</h2>
-      <p className="mt-1 text-xs text-muted">Puzzle by {challenge.creatorNickname || 'a BlockFit player'}</p>
+      <div className="flex items-center justify-between">
+        <GMark size={26} />
+        <Trophy className="h-9 w-9 text-amber-400" />
+        <span className="w-[26px]" />
+      </div>
+      <div className="mt-2 font-display text-[10px] font-bold uppercase tracking-[0.25em] text-lime">{challenge.title || 'Friend challenge'}</div>
+      <h2 className="mt-1 font-display text-3xl font-extrabold tracking-tight">Challenge completed!</h2>
+      <p className="mt-1 text-sm font-medium text-lime">Dare someone else.</p>
+      <p className="mt-1 text-xs text-muted">Puzzle by {challenge.creatorNickname || 'a GridDare player'}</p>
       {!result && !error && <div data-testid="result-saving" className="my-6 flex justify-center text-muted"><Loader2 className="h-6 w-6 animate-spin" /></div>}
       {error && (
         <div data-testid="result-error" className="my-4 text-sm text-red-400">{error}

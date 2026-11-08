@@ -23,7 +23,7 @@ export const Tray = ({ s, cell, onPointerDown }: Props) => (
           aria-label={`${PIECES[id].name}, ${d.w} by ${d.h}`}
           onPointerDown={(e) => onPointerDown(id, e)}
           className={`relative flex h-[66px] touch-none flex-col items-center justify-center gap-1 rounded-xl border transition-[background-color,border-color,opacity,transform] duration-150 active:scale-95 lg:h-[112px] lg:gap-2
-            ${selected ? 'border-lime bg-lime/10 shadow-[0_0_0_2px_rgba(163,230,53,.35)]' : 'border-line bg-raised/70 hover:border-slate-500'}
+            ${selected ? 'border-lime bg-lime/10 shadow-[0_0_0_2px_rgba(200,245,66,.35)]' : 'border-line bg-raised/70 hover:border-slate-500'}
             ${placed ? 'opacity-40' : ''} ${locked ? 'cursor-not-allowed' : 'cursor-grab'}`}
         >
           <div className="tray-mini flex h-[42px] items-center justify-center lg:h-[72px]">

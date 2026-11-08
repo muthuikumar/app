@@ -88,3 +88,15 @@ export const saveAttempt = (shareId: string, a: StoredAttempt | null) => {
 };
 
 export const challengeUrl = (shareId: string) => `${window.location.origin}/challenge/${shareId}`;
+
+const RECEIVED_KEY = 'blockfit.v1.received';
+export interface ReceivedChallenge { shareId: string; title: string; creatorNickname: string; obstacles: Rect[]; difficulty: Difficulty | null; openedAt: string }
+export const loadReceived = (): ReceivedChallenge[] => {
+  try { return JSON.parse(localStorage.getItem(RECEIVED_KEY) || '[]'); } catch { return []; }
+};
+/** Remembers challenges opened from a shared link (this device only). */
+export const saveReceived = (c: PublicChallenge) => {
+  const rest = loadReceived().filter((r) => r.shareId !== c.shareId);
+  const entry: ReceivedChallenge = { shareId: c.shareId, title: c.title, creatorNickname: c.creatorNickname, obstacles: c.obstacles, difficulty: c.difficulty, openedAt: new Date().toISOString() };
+  localStorage.setItem(RECEIVED_KEY, JSON.stringify([entry, ...rest].slice(0, 50)));
+};

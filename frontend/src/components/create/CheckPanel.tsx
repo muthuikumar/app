@@ -10,7 +10,7 @@ const countText = (r: CheckResult) =>
 
 const Box = ({ tone, icon, title, children, testid }: { tone: string; icon: React.ReactNode; title: string; children?: React.ReactNode; testid: string }) => (
   <div data-testid={testid} role="status" className={`anim-fade-up rounded-2xl border p-4 ${tone}`}>
-    <div className="flex items-center gap-2 font-display text-lg font-black">{icon}{title}</div>
+    <div className="flex items-center gap-2 font-display text-lg font-extrabold">{icon}{title}</div>
     <div className="mt-1 text-sm text-slate-300">{children}</div>
   </div>
 );

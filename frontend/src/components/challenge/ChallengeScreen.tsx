@@ -8,6 +8,8 @@ import { saveSession } from '../../lib/storage';
 import GameScreen from '../GameScreen';
 import { ActionButton, DifficultyMeter, Field, MiniBoard, PageShell, fmtClock } from '../ui';
 import { ResultCard } from './ResultCard';
+import { GMark } from '../brand/Logo';
+import { saveReceived } from '../../lib/api';
 
 const toLevel = (ch: PublicChallenge): Level => ({
   id: `ch-${ch.shareId}`, number: 0, pack: 'Challenge', label: ch.creatorNickname ? `Challenge · by ${ch.creatorNickname}` : 'Friend challenge',
@@ -29,7 +31,7 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
 
   const load = () => {
     setError(null);
-    api.get(shareId).then(setCh).catch((e: ApiError) => setError({ message: e.message, status: e.status }));
+    api.get(shareId).then((c) => { setCh(c); saveReceived(c); }).catch((e: ApiError) => setError({ message: e.message, status: e.status }));
   };
   useEffect(load, [shareId]);
   const level = useMemo(() => (ch ? toLevel(ch) : null), [ch]);
@@ -56,13 +58,13 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
         <p className="text-sm text-muted">{error.status === 404 ? 'This link is invalid or the challenge no longer exists.' : error.message}</p>
         <div className="mt-4 grid gap-2">
           {error.status !== 404 && <ActionButton testid="challenge-retry-button" variant="primary" onClick={load}>Try again</ActionButton>}
-          <ActionButton testid="challenge-home-button" onClick={() => navigate('/')}>Go to BlockFit</ActionButton>
+          <ActionButton testid="challenge-home-button" onClick={() => navigate('/')}>Go to GridDare</ActionButton>
         </div>
       </div>
     </PageShell>
   );
   if (!ch || !level) return (
-    <div data-testid="challenge-loading" className="grid min-h-[100dvh] place-items-center text-muted"><Loader2 className="h-8 w-8 animate-spin" /></div>
+    <div data-testid="challenge-loading" role="status" aria-label="Loading challenge" className="grid min-h-[100dvh] place-items-center"><GMark size={64} animated /></div>
   );
 
   if (playing && attempt) return (
@@ -97,7 +99,7 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
         <div className="flex gap-4 rounded-3xl border border-line bg-surface p-5">
           <MiniBoard obstacles={ch.obstacles} size="w-28" />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-sm text-muted"><User className="h-4 w-4" /> <span data-testid="challenge-creator">{ch.creatorNickname || 'A BlockFit player'}</span></div>
+            <div className="flex items-center gap-1.5 text-sm text-muted"><User className="h-4 w-4" /> <span data-testid="challenge-creator">{ch.creatorNickname || 'A GridDare player'}</span></div>
             {ch.message && <p data-testid="challenge-message" className="mt-2 text-sm italic text-slate-200">“{ch.message}”</p>}
             <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">
               <span className="rounded-lg border border-lime/40 bg-lime/10 px-2 py-1 text-lime">Verified solvable</span>
