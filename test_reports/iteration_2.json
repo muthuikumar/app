@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only test of the 24 new Black Block Expert levels (11-34) plus regression checks. I checked all 24 expert layouts with a Python script: each one has 8 pieces at their correct sizes (rotation allowed), covers all 64 cells exactly once together with its obstacles, uses one each of the 3x1, 2x1 and 1x1 black blocks, and no two levels share an obstacle set. In the UI: the home screen shows pack-original with 10 cards and pack-expert with 24, so 34 level-card-N in total, each with an obstacle mini-map. The counters show 0/34 and 0/102 stars. Unlocking works: with levels 1-9 done, card 10 is open and card 11 locked. With level 10 done, 11 is open and 12 locked, and Continue goes to Level 11. Levels 11, 12, 20 and 34 each render their own obstacles in the correct places and have 0 locked clues. Placing a piece over an obstacle is blocked with the message 'Blocked — that spot overlaps…'. I solved Level 11 (bb-01) by tapping with the given moves (rotating D, E and F): win modal, 3 stars, level 12 unlocked and 13 still locked, and bb-01 saved to localStorage. On level 12 (bb-02), 3 hints locked A, B and C at their correct solution spots, then the hint button was disabled. Reset kept hint count 0 and left the hinted pieces locked. The solution preview on level 20 (bb-10) shows all 8 pieces in the stored solution. Regression: Level 1 solves with D 6,3; E 0,6; F 6,0; H 5,3. A hint used before Reset stays spent after Reset (count stays at 2). Replay from the win modal fully resets the level: 3 hints, 0 moves, 4 clues, timer 0:00. Mobile (390x844, no horizontal overflow) and desktop (1920x800) layouts look fine. No console errors and no level-validator errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Home.tsx loops over all LEVELS once per pack and filters by l.pack. Fine for 34 levels; grouping once would be cleaner if more packs are added.",
+    "The win modal stars element has no aria-label or text count. I confirmed the 3 stars through the stored progress (stars:3) instead. Consider adding data-stars or an aria-label to make the rating testable.",
+    "The hero text still says 'Three obstacles'. That is accurate: every expert level has 3 black blocks."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "localStorage only (blockfit.v1.progress seeded per scenario, cleared before each run).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Expert levels are ids bb-01..bb-24, numbered 11-34, defined in engine/expertLevels.ts as [r,c,w,h]. Obstacle testids are obstacle-0..2 with %-based style. To jump ahead, seed blockfit.v1.progress with completed p1-01..p1-10 (and bb-xx). Level 11 solution: A1,0; B4,1; C3,5; D1,3 rotated; E6,0 rotated; F0,5 rotated; G7,4; H0,0. /tmp/validate.py checked the geometry of all 24 layouts."
+}

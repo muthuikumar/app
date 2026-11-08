@@ -18,6 +18,9 @@ Fresh modern redesign · Hint places & locks one correct piece · 3 hints/level 
 - Game screen: board, drag/tap, rotate (R), undo, reset (keeps hints spent), hint (3), solution preview with confirm, timer, moves, win modal, next level, resume in-progress boards
 - Tested by testing agent: 95% pass; Reset star-exploit fixed
 
+- 2026-06: Added 24 "Black Block Expert" levels (11–34, ids bb-01..bb-24) extracted from the PDF vector data (exact obstacles + solutions, all validated); no clues; unlock chain continues after level 10; Home grouped into two packs with obstacle mini-maps. Tested (iteration_2, 100%).
+- Raw extraction kept at /app/memory/bb_raw.json
+
 ## Backlog
-- P1: Phase 2 packs with new obstacle positions (from supplied PDFs)
+- P1: Sliding Block Puzzle 12 Challenges pack (PDF 1)
 - P2: Level editor, daily puzzle, haptics, share result
