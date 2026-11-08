@@ -48,4 +48,4 @@ export function recordWin(p: Progress, levelId: string, stars: number, time: num
   return { ...p, levels: { ...p.levels, [levelId]: rec } };
 }
 
-export const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+export const formatTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;

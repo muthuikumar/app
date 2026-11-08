@@ -6,7 +6,7 @@ import { api, ApiError, loadAttempt, saveAttempt, type PublicChallenge, type Sto
 import type { Navigate } from '../../lib/router';
 import { saveSession } from '../../lib/storage';
 import GameScreen from '../GameScreen';
-import { ActionButton, Field, MiniBoard, PageShell } from '../ui';
+import { ActionButton, Field, MiniBoard, PageShell, fmtClock } from '../ui';
 import { ResultCard } from './ResultCard';
 
 const toLevel = (ch: PublicChallenge): Level => ({
@@ -113,7 +113,7 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
         </ul>
         {done && (
           <div data-testid="challenge-already-solved" className="rounded-2xl border border-lime/40 bg-lime/5 p-4 text-sm">
-            You solved this in <b>{Math.floor(done.elapsedMs / 60000)}:{String(Math.round(done.elapsedMs / 1000) % 60).padStart(2, '0')}</b> with {done.moves} moves and {done.hintsUsed} hints.
+            You solved this in <b>{fmtClock(done.elapsedMs)}</b> with {done.moves} moves and {done.hintsUsed} hints.
           </div>
         )}
         <Field label="Your nickname (optional)" value={nickname} onChange={setNickname} max={24} testid="guest-nickname-input" placeholder="Guest" />

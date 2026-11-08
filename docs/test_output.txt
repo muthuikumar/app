@@ -1,0 +1,132 @@
+bringing up nodes...
+bringing up nodes...
+
+..................EEFEEEEE                                               [100%]
+==================================== ERRORS ====================================
+____________________ ERROR at setup of test_attempt_guards _____________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'dSyWzlIP5_2gV8U3Mf00cxuqQPPp3hf1hs7XGr_H9Vk'}
+
+    @pytest.fixture(scope="module")
+    def share(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "TEST_edge", "title": "TEST_edge"}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_edge_cases.py:27: AssertionError
+________ ERROR at setup of test_completion_idempotent_and_mine_no_leak _________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'dSyWzlIP5_2gV8U3Mf00cxuqQPPp3hf1hs7XGr_H9Vk'}
+
+    @pytest.fixture(scope="module")
+    def share(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "TEST_edge", "title": "TEST_edge"}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_edge_cases.py:27: AssertionError
+______ ERROR at setup of test_published_text_sanitised_and_id_unguessable ______
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    @pytest.fixture(scope="module")
+    def published(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "  Puzzle <b>Maker</b>\n", "title": "Beat My Brain", "message": "x" * 500}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:40: AssertionError
+____________ ERROR at setup of test_public_api_never_leaks_solution ____________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    @pytest.fixture(scope="module")
+    def published(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "  Puzzle <b>Maker</b>\n", "title": "Beat My Brain", "message": "x" * 500}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:40: AssertionError
+_____ ERROR at setup of test_guest_attempt_hint_and_alternate_packing_wins _____
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    @pytest.fixture(scope="module")
+    def published(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "  Puzzle <b>Maker</b>\n", "title": "Beat My Brain", "message": "x" * 500}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:40: AssertionError
+____________ ERROR at setup of test_hint_limit_enforced_server_side ____________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    @pytest.fixture(scope="module")
+    def published(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "  Puzzle <b>Maker</b>\n", "title": "Beat My Brain", "message": "x" * 500}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:40: AssertionError
+________________ ERROR at setup of test_remix_and_my_challenges ________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    @pytest.fixture(scope="module")
+    def published(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL, "nickname": "  Puzzle <b>Maker</b>\n", "title": "Beat My Brain", "message": "x" * 500}, headers=creator, timeout=20)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Too many requests — please wait a moment and try again."}
+E       assert 429 == 200
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:40: AssertionError
+=================================== FAILURES ===================================
+____________________ test_publish_rejects_tampered_requests ____________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+creator = {'X-Guest-Token': 'NbkK6kT5hgYXb8Bce_bvJM4P7AHi-AkNyanvqOtJ9ss'}
+
+    def test_publish_rejects_tampered_requests(creator):
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": IMPOSSIBLE}, headers=creator, timeout=20)
+        assert r.status_code == 422 and r.json()["detail"]["status"] == "UNSOLVABLE"
+        overlap = [*ORIGINAL[:2], {"pieceId": "K3", "row": 0, "col": 1, "rotation": 0}]
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": overlap}, headers=creator, timeout=20)
+        assert r.status_code == 422 and r.json()["detail"]["status"] == "INVALID"
+        r = requests.post(f"{API}/challenges", json={"blackPlacements": ORIGINAL}, timeout=20)
+>       assert r.status_code == 400  # no guest token
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 429 == 400
+E        +  where 429 = <Response [429]>.status_code
+
+tests/test_challenge_api.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_challenge_api.py::test_publish_rejects_tampered_requests - ...
+ERROR tests/test_challenge_edge_cases.py::test_attempt_guards - AssertionErro...
+ERROR tests/test_challenge_edge_cases.py::test_completion_idempotent_and_mine_no_leak
+ERROR tests/test_challenge_api.py::test_published_text_sanitised_and_id_unguessable
+ERROR tests/test_challenge_api.py::test_public_api_never_leaks_solution - Ass...
+ERROR tests/test_challenge_api.py::test_guest_attempt_hint_and_alternate_packing_wins
+ERROR tests/test_challenge_api.py::test_hint_limit_enforced_server_side - Ass...
+ERROR tests/test_challenge_api.py::test_remix_and_my_challenges - AssertionEr...
+1 failed, 18 passed, 7 errors in 2.02s

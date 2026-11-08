@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="3.613" timestamp="2026-11-08T03:30:20.319080+00:00" hostname="agent-env-741ee3cc-8173-4850-8eac-816d8498932d"><testcase classname="tests.test_challenge_edge_cases" name="test_invalid_ids_and_tokens" time="0.788"><failure message="AssertionError: assert 200 == 404&#10; +  where 200 = &lt;Response [200]&gt;.status_code&#10; +    where &lt;Response [200]&gt; = &lt;function get at 0xfbf5a02137e0&gt;('https://blockfit-1--6o73q73f.preview.emergentagent.com/api/challenges/../../etc', timeout=10)&#10; +      where &lt;function get at 0xfbf5a02137e0&gt; = requests.get">creator = {'X-Guest-Token': 'lzD1rZ-oq2cZvHdYdktg0yeA2arBu-e7Ry-zabHRsHU'}
+
+    def test_invalid_ids_and_tokens(creator):
+        assert requests.get(f"{API}/challenges/doesnotexist123", timeout=10).status_code == 404
+&gt;       assert requests.get(f"{API}/challenges/../../etc", timeout=10).status_code == 404
+E       AssertionError: assert 200 == 404
+E        +  where 200 = &lt;Response [200]&gt;.status_code
+E        +    where &lt;Response [200]&gt; = &lt;function get at 0xfbf5a02137e0&gt;('https://blockfit-1--6o73q73f.preview.emergentagent.com/api/challenges/../../etc', timeout=10)
+E        +      where &lt;function get at 0xfbf5a02137e0&gt; = requests.get
+
+tests/test_challenge_edge_cases.py:39: AssertionError</failure></testcase><testcase classname="tests.test_challenge_edge_cases" name="test_attempt_guards" time="1.185" /><testcase classname="tests.test_challenge_edge_cases" name="test_completion_idempotent_and_mine_no_leak" time="1.010" /></testsuite></testsuites>

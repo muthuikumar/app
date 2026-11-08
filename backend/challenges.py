@@ -115,7 +115,9 @@ class RateLimiter:
         self.hits: dict[str, deque] = defaultdict(deque)
 
     def check(self, request: Request, bucket: str, limit: int, window: float = 60.0) -> None:
-        ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+        # The ingress appends the real client address last; earlier entries are client-supplied.
+        fwd = request.headers.get("x-forwarded-for")
+        ip = fwd.split(",")[-1].strip() if fwd else (request.client.host if request.client else "?")
         q = self.hits[f"{bucket}:{ip}"]
         t = time.monotonic()
         while q and t - q[0] > window:
@@ -352,11 +354,18 @@ def build_router(db) -> APIRouter:
     async def complete(attempt_id: str, body: CompleteIn, x_guest_token: str | None = Header(None)):
         att = await get_attempt(attempt_id, x_guest_token)
         ch = await get_challenge(att["share_id"])
+        if att["status"] == "completed":  # idempotent: the first recorded result is final
+            return {
+                "valid": True, "elapsedMs": att["elapsed_ms"], "serverElapsedMs": att["server_elapsed_ms"], "moves": att["moves"],
+                "hintsUsed": att["hints_used"], "revealed": att["revealed"], "verified": False, "alreadyCompleted": True,
+                "timingPolicy": "Timer starts when you tap Play and pauses while the app is in the background. Guest times are friendly/unverified.",
+                "challenge": {"title": ch.get("title"), "creatorNickname": ch.get("creator_nickname"), "shareId": ch["share_id"]},
+            }
         blocked = S.validate_black_layout(ch["black_placements"])
         ok, reason = S.validate_packing(blocked, [p.model_dump() for p in body.placements])
         if not ok:
             raise HTTPException(422, reason)
-        first = att["status"] != "completed"
+        first = True
         done = now()
         started = att["started_at"].replace(tzinfo=timezone.utc) if att["started_at"].tzinfo is None else att["started_at"]
         update = {"status": "completed", "completed_at": done, "elapsed_ms": body.elapsedMs, "moves": body.moves,

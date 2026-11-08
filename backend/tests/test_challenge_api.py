@@ -100,6 +100,8 @@ def test_guest_attempt_hint_and_alternate_packing_wins(published):
     assert done.status_code == 200, done.text
     res = done.json()
     assert res["valid"] and res["elapsedMs"] == 154000 and res["moves"] == 9 and res["hintsUsed"] == 1 and res["revealed"]
+    again = requests.post(f"{API}/attempts/{aid}/complete", json={"placements": alt, "elapsedMs": 1000, "moves": 1}, headers=player, timeout=20).json()
+    assert again["elapsedMs"] == 154000 and again["alreadyCompleted"]  # first result is final
 
     c = requests.post(f"{API}/attempts/{aid}/consent", json={"shareConsent": True, "nickname": "Friend"}, headers=player, timeout=20)
     assert c.status_code == 200

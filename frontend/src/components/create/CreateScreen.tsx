@@ -30,11 +30,15 @@ export default function CreateScreen({ remixId, navigate }: { remixId: string | 
 
   useEffect(() => {
     if (!remixId) return;
+    let ignore = false;
     api.get(remixId).then((ch) => {
+      if (ignore) return;
       setRemix(ch);
       setPlacements(Object.fromEntries(ch.blackPlacements.map((p) => [p.pieceId, p])) as BlackMap);
+      setHistory([]);
       setNote({ text: `Remixing “${ch.title || 'a friend’s challenge'}” — move the black blocks, then check again.` });
-    }).catch(() => setNote({ text: 'Could not load the challenge to remix — starting from a blank board.', error: true }));
+    }).catch(() => { if (!ignore) setNote({ text: 'Could not load the challenge to remix — starting from a blank board.', error: true }); });
+    return () => { ignore = true; };
   }, [remixId]);
 
   const key = layoutKey(placements);

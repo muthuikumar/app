@@ -1,0 +1,39 @@
+{
+  "summary": "Create & Challenge feature tested end-to-end against the public URL. Backend: the existing 23 pytest tests pass, and I added 3 edge-case tests (26/26 pass). Frontend: home (create/my-challenges buttons, daily card, Level 1 opens), the creator (tap-to-place, mouse drag, touch drag via CDP, ghost data-valid, out-of-bounds and overlap rejection, rotate, arrow keys, undo/reset/remove, placement count, Check disabled until 3/3), the solvable check ('Exactly 12 solutions', 'Estimated difficulty: Medium'), the unsolvable check, stale invalidation, publish and share panel (copy link, wa.me link with target=_blank, Open), the guest flow in a new browser context (landing, refresh, Play, timer, server hint, win via the Level-1 packing, result card, consent, Share Result to clipboard), /mine stats and consented nickname, remix publish (remixOf set), invalid link error, and mobile 390x844 / desktop 1920x800 layouts. All of these work. Only minor issues found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/attempts/{id}/complete", "issue": "Can be called again after completion and overwrites elapsed_ms/moves (a guest can lower their time after winning). completions is correctly counted once."},
+      {"endpoint": "RateLimiter", "issue": "Uses the first X-Forwarded-For value, which the client can spoof to bypass the publish/check limits."},
+      {"endpoint": "POST /api/challenges (remix)", "issue": "A remix with exactly the same layout as the original can be published (no 'must differ' check). This may be acceptable product-wise."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CreateScreen remix load (useEffect api.get(remixId))", "issue": "No cancel/ignore flag. Under React StrictMode (dev) the effect fetches twice, and the late response can overwrite the user's first edit. Seen once: K3 was moved with ArrowLeft right after load, the move was lost, and the remix was published with the original layout. Could not reproduce on retry. Also, history is not reset when the remix loads.", "selector": "[data-testid='create-black-K3']", "priority": "LOW"},
+      {"component": "ChallengeScreen challenge-already-solved", "issue": "Time format uses Math.floor(minutes) with Math.round(seconds)%60, so 59.6s shows as '0:00'. Use fmtClock instead.", "selector": "[data-testid='challenge-already-solved']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Challenge game / result", "issues": ["The HUD timer shows '0:02' but the result card shows '00:03' (inconsistent clock formats)", "The win game-message says 'Perfect fit! Level complete.' in challenge mode", "On mobile the kicker 'CHALLENGE · BY TEST_MAKER' wraps onto 2 lines in the game header"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_challenge_api.py", "/app/backend/tests/test_solver.py", "/app/backend/tests/test_challenge_edge_cases.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add an ignore/abort flag to the remix-load effect in CreateScreen and reset history after the remix loads",
+    "Make /complete idempotent after the first completion (or keep the first/best time)",
+    "Use fmtClock in challenge-already-solved and unify the HUD and result clock formats",
+    "Optional: use challenge wording in the win game-message; consider not trusting the raw X-Forwarded-For value for rate limiting"
+  ],
+  "critical_code_review_comments": [
+    "No leaks: GET /api/challenges/{id}, publish and /mine responses contain no reference_solution, solution_hash or creator_hash (verified by tests)",
+    "/reveal returns the reference solution to any guest who starts an attempt. This is by design (Solution button) and is flagged as revealed only on that attempt.",
+    "/hint fallback uses reference_solution only internally; it is not returned except as a single target piece"
+  ],
+  "updated_files": ["/app/backend/tests/test_challenge_edge_cases.py"],
+  "success_rate": {"backend": "100% (26/26)", "frontend": "~97% (all requested flows pass; minor issues only)"},
+  "seed_data_creation": "Published test challenges rmtwA0mZw1PO0z27 (title 'TEST Beat My Brain', creator TEST_Maker) and B0O1eKSdk15QDoNg ('TEST remix'); the pytest runs also created TEST_ challenges and attempts. Published challenges are immutable and there is no delete API, so they were left in place.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Solvable layout is K1(0,0,0), K2(4,2,90), K3(4,7). Win in game by tap tray-piece-X then board-cell-r-c (force) with all pieces in default orientation: A 1-0, B 4-0, C 0-3, D 6-3, E 0-6, F 6-0, G 4-3, H 5-3. Placing 7 pieces and pressing hint places the 8th and wins. The tray rotation for K2 persists after reset (toggle state). Touch drag works via CDP Input.dispatchTouchEvent; the touch lift offset is about 1.2 cells upward. Run pytest without -p flags (pytest.ini uses xdist)."
+}

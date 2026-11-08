@@ -106,7 +106,7 @@ export function reducer(s: GameState, a: Action): GameState {
       const solved = isSolved(s.level, placed);
       return { ...s, placed, history: [...s.history, s.placed].slice(-60), selected: s.selected === a.id ? null : s.selected,
         rotated: { ...s.rotated, [a.id]: isRotated(a.id, a.rect) }, moves: s.moves + 1, started: true, solved,
-        message: solved ? { text: 'Perfect fit! Level complete.', kind: 'success' } : { text: 'Nice fit — keep going.', kind: 'info' } };
+        message: solved ? { text: 'Perfect fit! Puzzle complete.', kind: 'success' } : { text: 'Nice fit — keep going.', kind: 'info' } };
     }
     case 'PICKUP': {
       const rect = s.placed[a.id];
@@ -137,6 +137,6 @@ function applyHint(s: GameState, target: Placement, evict: PieceId[]): GameState
   return { ...s, placed, locked: [...s.locked, id], history: [], hintsUsed: s.hintsUsed + 1, started: true, solved, lastHint: id,
     selected: s.selected && (s.selected === id || evict.includes(s.selected)) ? null : s.selected,
     rotated: { ...s.rotated, [id]: isRotated(id, rect) },
-    message: solved ? { text: 'Perfect fit! Level complete.', kind: 'success' }
+    message: solved ? { text: 'Perfect fit! Puzzle complete.', kind: 'success' }
       : { text: `Hint: ${PIECES[id].name} locked into place${evict.length ? ` (moved ${evict.join(', ')} back to the tray)` : ''}.`, kind: 'success' } };
 }
