@@ -37,6 +37,7 @@ export type Action =
   | { type: 'INVALID'; text?: string }
   | { type: 'UNDO' }
   | { type: 'RESET' }
+  | { type: 'REPLAY' }
   | { type: 'HINT' }
   | { type: 'TOGGLE_SOLUTION' }
   | { type: 'TICK' };
@@ -70,7 +71,15 @@ export function reducer(s: GameState, a: Action): GameState {
     return { ...s, showSolution, solutionViewed: s.solutionViewed || (showSolution && !s.solved), selected: null,
       message: { text: showSolution ? 'Solution preview — tap Hide to return to your board.' : 'Back to your board.', kind: 'info' } };
   }
-  if (a.type === 'RESET') return { ...initState(s.level), message: { text: 'Level reset. Fresh start!', kind: 'info' } };
+  if (a.type === 'REPLAY') return initState(s.level);
+  if (a.type === 'RESET') {
+    // Clears the board but keeps hint usage, hint-locked pieces and the solution-viewed flag for this attempt.
+    const fresh = initState(s.level);
+    const hinted = s.locked.filter((id) => !s.level.clues.includes(id));
+    const placed = { ...fresh.placed, ...Object.fromEntries(hinted.map((id) => [id, s.placed[id]])) };
+    return { ...s, placed, history: [], selected: null, showSolution: false, solved: false, lastHint: null,
+      message: { text: 'Board cleared. Hints used stay spent.', kind: 'info' } };
+  }
   if (s.solved || s.showSolution) return s;
 
   switch (a.type) {

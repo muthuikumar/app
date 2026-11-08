@@ -66,7 +66,8 @@ export default function GameScreen({ level, isLast, muted, onToggleMute, onExit,
   const rotate = () => { if (s.selected) { dispatch({ type: 'ROTATE' }); drag.clearGhost(); sfx.rotate(); } };
   const undo = () => { dispatch({ type: 'UNDO' }); sfx.undo(); };
   const hint = () => { dispatch({ type: 'HINT' }); sfx.hint(); };
-  const reset = () => { dispatch({ type: 'RESET' }); setShowWin(false); sfx.undo(); };
+  const reset = () => { dispatch({ type: 'RESET' }); sfx.undo(); };
+  const replay = () => { dispatch({ type: 'REPLAY' }); setShowWin(false); sfx.undo(); };
   const toggleSolution = () => (s.showSolution || s.solutionViewed ? dispatch({ type: 'TOGGLE_SOLUTION' }) : setConfirmSolution(true));
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export default function GameScreen({ level, isLast, muted, onToggleMute, onExit,
         <WinModal
           levelNumber={level.number} stars={starsFor(s.hintsUsed, s.solutionViewed)} time={s.elapsed} moves={s.moves}
           hintsUsed={s.hintsUsed} solutionViewed={s.solutionViewed} isLast={isLast}
-          onNext={onNext} onReplay={reset} onLevels={onExit}
+          onNext={onNext} onReplay={replay} onLevels={onExit}
         />
       )}
     </div>
