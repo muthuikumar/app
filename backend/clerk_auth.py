@@ -119,12 +119,11 @@ def verify_session_token(token: str) -> dict:
 
 
 def require_user(request: Request) -> dict:
-    """FastAPI dependency: the signed-in user from `Authorization: Bearer`
-    (frontend getToken()) or Clerk's `__session` cookie; user["user_id"] is stable."""
+    """FastAPI dependency: the signed-in user from `Authorization: Bearer` only (no cookie, so no CSRF)."""
     if not _secret_key():
         raise HTTPException(status_code=503, detail="Clerk is not configured")
     auth = request.headers.get("authorization", "")
-    token = auth[7:] if auth.lower().startswith("bearer ") else request.cookies.get("__session", "")
+    token = auth[7:] if auth.lower().startswith("bearer ") else ""
     if not token:
         raise HTTPException(status_code=401, detail="Not signed in")
     claims = verify_session_token(token)

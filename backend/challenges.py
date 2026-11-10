@@ -21,6 +21,18 @@ from accounts import guest_hash, optional_user, require_username
 SCHEMA_VERSION = "1.1"
 CHECK_TIME_LIMIT = 4.0
 HINT_TIME_LIMIT = 2.0
+SOLVER_SLOTS = asyncio.Semaphore(4)
+
+
+async def run_solver(fn, *args, **kwargs):
+    try:
+        await asyncio.wait_for(SOLVER_SLOTS.acquire(), timeout=5)
+    except asyncio.TimeoutError:
+        raise HTTPException(503, "The puzzle checker is busy. Please try again in a moment.")
+    try:
+        return await asyncio.to_thread(fn, *args, **kwargs)
+    finally:
+        SOLVER_SLOTS.release()
 MAX_HINTS = 3
 TEXT_LIMITS = {"nickname": 24, "title": 48, "message": 160}
 
@@ -145,7 +157,7 @@ async def run_analysis(placements: list[BlackPlacement]) -> dict:
         blocked = S.validate_black_layout([p.model_dump() for p in placements])
     except S.LayoutError as e:
         return {"status": "INVALID", "error": str(e), "layoutKey": layout_key(placements)}
-    res = await asyncio.to_thread(S.analyse, blocked, time_limit=CHECK_TIME_LIMIT)
+    res = await run_solver(S.analyse, blocked, time_limit=CHECK_TIME_LIMIT)
     return {
         "status": res.status,
         "layoutKey": layout_key(placements),
@@ -327,13 +339,13 @@ def build_router(db) -> APIRouter:
 
         target, evict = None, []
         # 1) Extend the player's own arrangement if it can still be completed.
-        res = await asyncio.to_thread(S.solve, blocked, fixed=to_solver_placements(body.placements), time_limit=HINT_TIME_LIMIT)
+        res = await run_solver(S.solve, blocked, fixed=to_solver_placements(body.placements), time_limit=HINT_TIME_LIMIT)
         if res.status == S.SOLVABLE:
             target = next((p for p in res.solution if p["id"] not in placed), None)
         if target is None:
             # 2) Otherwise complete around the locked pieces only, moving conflicting pieces back.
             fixed = to_solver_placements([placed[i] for i in locked])
-            res = await asyncio.to_thread(S.solve, blocked, fixed=fixed, time_limit=HINT_TIME_LIMIT)
+            res = await run_solver(S.solve, blocked, fixed=fixed, time_limit=HINT_TIME_LIMIT)
             sol = res.solution if res.status == S.SOLVABLE else ch["reference_solution"]
             pending = [p for p in sol if p["id"] not in locked and not (p["id"] in placed and placed[p["id"]].model_dump() == p)]
             if not pending:
