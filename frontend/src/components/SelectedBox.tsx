@@ -29,11 +29,11 @@ export const SelectedBox = ({ s, cell, onPointerDown, onRotate }: Props) => {
             </div>
           )}
         </div>
-        {id && d && <span data-testid="selected-piece-label" className="absolute left-1.5 top-1.5 whitespace-nowrap rounded-full border border-line bg-ink/90 px-1.5 font-mono text-[9px] font-bold text-lime">{id} · {d.w}×{d.h}</span>}
       </div>
       <button type="button" data-testid="rotate-piece-button" onClick={onRotate} disabled={!canRotate} title="Rotate 90°" aria-label="Rotate 90°"
         className="flex h-10 items-center justify-center gap-1.5 border-t border-line text-[10px] font-bold uppercase tracking-wider text-lime transition-[background-color,opacity] duration-150 hover:bg-lime/10 active:bg-lime/20 disabled:pointer-events-none disabled:text-muted disabled:opacity-50 lg:h-11">
         <RotateCw className="h-4 w-4" /> Rotate 90°
+        {id && d && <span data-testid="selected-piece-label" className="ml-1 rounded-full border border-line bg-ink/90 px-1.5 font-mono text-[9px] text-slate-300">{id} · {d.w}×{d.h}</span>}
       </button>
     </div>
   );

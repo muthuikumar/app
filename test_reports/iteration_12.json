@@ -1,0 +1,23 @@
+{
+  "summary": "Frontend-only retest of the SelectedBox clipping fix from iteration_11. FIXED. I tested level 1 and the daily puzzle at 375x667, 360x640, 390x844 and 1920x800 with D 5x2, D rotated to 2x5, H 5x1 and H rotated to 1x5. In all 32 cases the piece rect is inside both the 5x5 grid and selected-piece-card, so nothing is clipped. The grid is square: 99x99 at 375 and 360, 120x120 at 390, 150x150 at 1920. It is centred in the box (0px offset on both axes). At 375 D 5x2 spans 76.5-175.5, exactly the grid width (before the fix it ran to 196.5 against a box edge of 183.5). On mobile the piece-area left/right edges match .board-size (0px). There is no page scroll at any size (scrollWidth/Height = viewport). REGRESSION: a mouse drag from the preview box shows drag-preview and places D, then E, on level 1 at 375 and 1920. The next piece is auto-selected (E, then F). Rotate toggles E 2x4 <-> 4x2. A touch PointerEvent drag on the daily puzzle at 390 places E. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play screen 360/375 widths", "issues": ["Cosmetic: the selected-piece-label pill (top-left) slightly overlaps the top of vertical pieces such as D 2x5 / H 1x5 that start at row 0 of the small 99px grid.", "Cosmetic: pieces with an even width/height sit half a cell off-centre (Math.floor((5-w)/2) snaps to the grid). This is intentional grid-snapping and acceptable."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "SelectedBox: the fix uses width min(100%, cell*5px) with aspect-square, max-h-full and percentage piece sizing. It is correct and robust. Optional: give the label a little top padding in the grid, or move it, to avoid the overlap on small cards.",
+    "Still open from iteration_11: the keyboard 'R' handler in GameScreen skips the canRotate guard, so it toggles rotation for square pieces."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None (localStorage only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Level 1: D auto-selected. Dragging the preview to board-cell-6-2 places D, and to board-cell-1-6 places E. Check clipping by comparing the rect of '[data-testid=selected-piece-box] .absolute' with the box's firstElementChild (the grid) and the card."
+}
