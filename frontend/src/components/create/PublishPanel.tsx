@@ -4,12 +4,15 @@ import type { BlackPlacement } from '../../engine/black';
 import { api, ApiError, challengeUrl, type PublicChallenge } from '../../lib/api';
 import { copyText, shareOrCopy, whatsappUrl, type Navigate } from '../../lib/router';
 import { ActionButton, DifficultyMeter, Field, MiniBoard, fmtClock } from '../ui';
+import { usePlayer } from '../../lib/player';
+import { UsernameForm } from '../auth/UsernameForm';
 
 export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished }: {
   blackPlacements: BlackPlacement[]; remixOf: string | null; testTimeMs: number | null; onPublished: (r: { shareId: string; challenge: PublicChallenge }) => void;
 }) => {
   const [showTime, setShowTime] = useState(true);
-  const [nickname, setNickname] = useState(() => localStorage.getItem('blockfit.v1.nickname') ?? '');
+  const { username } = usePlayer();
+  const [renaming, setRenaming] = useState(false);
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
@@ -17,8 +20,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
   const publish = async () => {
     setState({ busy: true });
     try {
-      localStorage.setItem('blockfit.v1.nickname', nickname.trim());
-      onPublished(await api.publish({ blackPlacements, nickname, title, message, remixOf, creatorTimeMs: showTime ? testTimeMs : null }));
+      onPublished(await api.publish({ blackPlacements, nickname: username ?? '', title, message, remixOf, creatorTimeMs: showTime ? testTimeMs : null }));
     } catch (e) {
       setState({ busy: false, error: e instanceof ApiError ? e.message : 'Publishing failed — try again.' });
     }
@@ -27,7 +29,16 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
   return (
     <div data-testid="publish-panel" className="anim-fade-up flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
       <div className="font-display text-lg font-extrabold">Create challenge</div>
-      <Field label="Your nickname (optional)" value={nickname} onChange={setNickname} max={24} testid="publish-nickname-input" placeholder="Puzzle Maker" />
+      {!username || renaming ? (
+        <UsernameForm heading={username ? 'Change your username' : 'Create your user ID first'} initial={username ?? ''}
+          sub="Needed before you challenge anyone. Friends see the dare as from @you. No email required."
+          onDone={() => setRenaming(false)} onCancel={username ? () => setRenaming(false) : undefined} />
+      ) : (
+        <div data-testid="publish-as" className="flex items-center justify-between rounded-xl border border-line bg-raised px-3 py-2.5 text-sm">
+          <span>Daring as <b data-testid="publish-username" className="font-mono text-lime">@{username}</b></span>
+          <button type="button" data-testid="publish-change-username-button" onClick={() => setRenaming(true)} className="text-xs font-semibold text-muted hover:text-lime">Change</button>
+        </div>
+      )}
       <Field label="Challenge title (optional)" value={title} onChange={setTitle} max={48} testid="publish-title-input" placeholder="Beat My Brain" />
       <Field label="Message (optional)" value={message} onChange={setMessage} max={160} testid="publish-message-input" multiline placeholder="Bet you can't solve this one!" />
       {testTimeMs != null && (
@@ -37,7 +48,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
         </label>
       )}
       {state.error && <p data-testid="publish-error" className="text-sm text-red-400">{state.error}</p>}
-      <ActionButton testid="publish-button" variant="primary" onClick={publish} disabled={state.busy}>
+      <ActionButton testid="publish-button" variant="primary" onClick={publish} disabled={state.busy || !username || renaming}>
         {state.busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying & creating link…</> : <><Send className="h-4 w-4" /> Challenge a Friend</>}
       </ActionButton>
       <p className="text-[11px] text-muted">The server re-checks the layout before publishing. Published challenges can't be edited. Don't include personal info.</p>

@@ -46,6 +46,10 @@ export const loadDaily = (): DailyState => {
   return { streak: 0, best: 0, lastDate: null, days: {} };
 };
 
+export const saveDaily = (d: DailyState) => {
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage unavailable */ }
+};
+
 /** Streak still counts if the last solve was today or yesterday. */
 export const currentStreak = (d: DailyState, key = todayKey()) =>
   d.lastDate === key || d.lastDate === shiftKey(key, -1) ? d.streak : 0;
@@ -55,7 +59,7 @@ export function recordDaily(d: DailyState, key: string, rec: DailyRecord): Daily
   const days = { ...d.days, [key]: prev ? { stars: Math.max(prev.stars, rec.stars), time: Math.min(prev.time, rec.time), moves: Math.min(prev.moves, rec.moves) } : rec };
   const streak = d.lastDate === key ? d.streak : d.lastDate === shiftKey(key, -1) ? d.streak + 1 : 1;
   const next = { streak, best: Math.max(d.best, streak), lastDate: key, days };
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  saveDaily(next);
   return next;
 }
 

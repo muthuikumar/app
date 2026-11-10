@@ -5,10 +5,11 @@ import type { Progress } from '../lib/storage';
 import type { DailyState } from '../lib/daily';
 import { DailyCard } from './DailyCard';
 import { GMark, LogoLockup } from './brand/Logo';
+import { AccountChip, SyncNote } from './auth/AccountChip';
 
 interface Props {
   progress: Progress; daily: DailyState; dailyLevel: Level; muted: boolean; canInstall: boolean; isIos: boolean;
-  onPlayPuzzles: () => void; onPlayDaily: () => void; onCreate: () => void; onMine: () => void; onToggleMute: () => void; onInstall: () => void;
+  onPlayPuzzles: () => void; onPlayDaily: () => void; onSignIn: () => void; onCreate: () => void; onMine: () => void; onToggleMute: () => void; onInstall: () => void;
 }
 
 const FLOW = [
@@ -27,13 +28,14 @@ const Secondary = ({ testid, onClick, icon: Icon, title, sub }: { testid: string
   </button>
 );
 
-export default function Home({ progress, daily, dailyLevel, muted, canInstall, isIos, onPlayPuzzles, onPlayDaily, onCreate, onMine, onToggleMute, onInstall }: Props) {
+export default function Home({ progress, daily, dailyLevel, muted, canInstall, isIos, onPlayPuzzles, onPlayDaily, onSignIn, onCreate, onMine, onToggleMute, onInstall }: Props) {
   const solved = LEVELS.filter((l) => progress.levels[l.id]?.completed).length;
   return (
     <div data-testid="home-screen" className="relative z-10 mx-auto min-h-[100dvh] max-w-5xl px-5 pb-14 pt-[max(16px,env(safe-area-inset-top))] lg:px-10 lg:pt-10">
       <header className="anim-fade-up flex items-center justify-between gap-3">
         <LogoLockup size={40} text="text-2xl" tagline />
         <div className="flex gap-2">
+          <AccountChip onSignIn={onSignIn} />
           {canInstall && (
             <button type="button" data-testid="pwa-install-button" onClick={onInstall}
               className="flex h-11 items-center gap-1.5 rounded-xl border border-line bg-raised px-3 text-xs font-semibold transition-colors hover:bg-line">
@@ -87,6 +89,7 @@ export default function Home({ progress, daily, dailyLevel, muted, canInstall, i
       </section>
 
       <DailyCard daily={daily} level={dailyLevel} onPlay={onPlayDaily} />
+      <SyncNote onSignIn={onSignIn} />
     </div>
   );
 }

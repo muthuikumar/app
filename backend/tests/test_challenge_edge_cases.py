@@ -13,7 +13,10 @@ from tests.test_challenge_api import API  # noqa: E402
 
 
 def guest():
-    return {"X-Guest-Token": secrets.token_urlsafe(32)}
+    h = {"X-Guest-Token": secrets.token_urlsafe(32), "X-Test-Name": "T_" + secrets.token_hex(5)}
+    r = requests.post(f"{API}/players/username", json={"username": h["X-Test-Name"]}, headers=h, timeout=10)
+    assert r.status_code == 200, r.text
+    return h
 
 
 @pytest.fixture(scope="module")
@@ -75,7 +78,7 @@ def test_completion_idempotent_and_mine_no_leak(creator, share):
     assert "reference_solution" not in text and "creator_hash" not in text and "solution_hash" not in text
     entry = next(x for x in mine.json()["challenges"] if x["shareId"] == share)
     assert entry["stats"]["completions"] == 1
-    assert any(p["nickname"] == "TEST_twice" for p in entry["consentedPlayers"])
+    assert any(p["nickname"] == me["X-Test-Name"] for p in entry["consentedPlayers"])
     # other guest cannot see creator's challenges
     other = requests.get(f"{API}/challenges/mine", headers=guest(), timeout=10).json()
     assert all(x["shareId"] != share for x in other["challenges"])

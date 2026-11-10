@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List
 import uuid
 from challenges import INDEXES as CHALLENGE_INDEXES, build_router
+from accounts import INDEXES as ACCOUNT_INDEXES, build_accounts_router
+from clerk_auth import clerk_router
 from datetime import datetime, timezone
 
 
@@ -30,6 +32,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
     ],
     **CHALLENGE_INDEXES,
+    **ACCOUNT_INDEXES,
 }
 
 
@@ -91,6 +94,8 @@ async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
 # Include the router in the main app
 app.include_router(api_router)
 app.include_router(build_router(db))
+app.include_router(build_accounts_router(db))
+app.include_router(clerk_router)
 
 app.add_middleware(
     CORSMiddleware,

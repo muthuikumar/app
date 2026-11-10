@@ -26,7 +26,10 @@ API = _base_url()
 
 
 def guest():
-    return {"X-Guest-Token": secrets.token_urlsafe(32)}
+    h = {"X-Guest-Token": secrets.token_urlsafe(32), "X-Test-Name": "T_" + secrets.token_hex(5)}
+    r = requests.post(f"{API}/players/username", json={"username": h["X-Test-Name"]}, headers=h, timeout=10)
+    assert r.status_code == 200, r.text
+    return h
 
 
 @pytest.fixture(scope="module")
@@ -61,10 +64,10 @@ def test_publish_rejects_tampered_requests(creator):
     assert r.status_code == 400  # no guest token
 
 
-def test_published_text_sanitised_and_id_unguessable(published):
+def test_published_text_sanitised_and_id_unguessable(creator, published):
     ch = published["challenge"]
     assert len(published["shareId"]) >= 16
-    assert ch["creatorNickname"] == "Puzzle bMaker/b"
+    assert ch["creatorNickname"] == creator["X-Test-Name"]
     assert len(ch["message"]) == 160
 
 
@@ -126,5 +129,5 @@ def test_remix_and_my_challenges(creator, published):
     mine = requests.get(f"{API}/challenges/mine", headers=creator, timeout=20).json()["challenges"]
     entry = next(c for c in mine if c["shareId"] == published["shareId"])
     assert entry["stats"]["completions"] >= 1 and entry["stats"]["opens"] >= 1
-    assert any(p["nickname"] == "Friend" for p in entry["consentedPlayers"])
+    assert entry["consentedPlayers"] and all(p["nickname"].startswith("T_") for p in entry["consentedPlayers"])
     assert all(c["shareId"] != r.json()["shareId"] for c in mine)

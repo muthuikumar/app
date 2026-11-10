@@ -10,6 +10,8 @@ import { ActionButton, DifficultyMeter, Field, MiniBoard, PageShell, fmtClock } 
 import { ResultCard } from './ResultCard';
 import { GMark } from '../brand/Logo';
 import { saveReceived } from '../../lib/api';
+import { usePlayer } from '../../lib/player';
+import { UsernameForm } from '../auth/UsernameForm';
 
 const toLevel = (ch: PublicChallenge): Level => ({
   id: `ch-${ch.shareId}`, number: 0, pack: 'Challenge', label: ch.creatorNickname ? `Challenge · by ${ch.creatorNickname}` : 'Friend challenge',
@@ -26,7 +28,7 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
   const [error, setError] = useState<{ message: string; status: number } | null>(null);
   const [attempt, setAttempt] = useState<StoredAttempt | null>(() => loadAttempt(shareId));
   const [playing, setPlaying] = useState(false);
-  const [nickname, setNickname] = useState(() => attempt?.nickname ?? localStorage.getItem('blockfit.v1.nickname') ?? '');
+  const { username, loaded } = usePlayer();
   const [starting, setStarting] = useState(false);
 
   const load = () => {
@@ -41,8 +43,8 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
     if (attempt && !attempt.result && !fresh) { setPlaying(true); return; }
     setStarting(true);
     try {
-      const a = await api.start(shareId, nickname);
-      const stored = { attemptId: a.attemptId, nickname: nickname.trim() };
+      const a = await api.start(shareId, username ?? '');
+      const stored = { attemptId: a.attemptId, nickname: username ?? '' };
       saveSession(level.id, null);
       saveAttempt(shareId, stored);
       setAttempt(stored);
@@ -120,13 +122,15 @@ export default function ChallengeScreen({ shareId, navigate, muted, onToggleMute
             You solved this in <b>{fmtClock(done.elapsedMs)}</b> with {done.moves} moves and {done.hintsUsed} hints.
           </div>
         )}
-        <Field label="Your nickname (optional)" value={nickname} onChange={setNickname} max={24} testid="guest-nickname-input" placeholder="Guest" />
+        {loaded && !username ? (
+          <UsernameForm heading="Pick a username to play" sub="One quick step — no email or password needed. It's how your result appears if you share it." />
+        ) : username && <div data-testid="challenge-playing-as" className="text-center text-xs text-muted">Playing as <b className="font-mono text-lime">@{username}</b></div>}
         {error && <p className="text-sm text-red-400">{error.message}</p>}
-        <ActionButton testid="play-now-button" variant="primary" onClick={() => play(!!done)} disabled={starting}>
+        <ActionButton testid="play-now-button" variant="primary" onClick={() => play(!!done)} disabled={starting || !username}>
           {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-ink" />}
-          {attempt && !done ? 'Continue playing' : done ? 'Play again' : 'Play now as guest'}
+          {attempt && !done ? 'Continue playing' : done ? 'Play again' : 'Play now'}
         </ActionButton>
-        <p className="text-center text-[11px] text-muted">No account needed. Your nickname is only shown to the creator if you choose to share it after solving.</p>
+        <p className="text-center text-[11px] text-muted">No email login needed. Your username is only shown to the creator if you choose to share your result.</p>
       </div>
     </PageShell>
   );

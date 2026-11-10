@@ -91,14 +91,9 @@ def legal_placements(blocked: int, pieces: dict[str, tuple[int, int]] = PIECES, 
     out: dict[str, list[Placement]] = {}
     for pid, (w0, h0) in pieces.items():
         dims = {(w0, h0)} | ({(h0, w0)} if allow_rotation else set())
-        lst = []
-        for w, h in sorted(dims):
-            for r in range(rows - h + 1):
-                for c in range(cols - w + 1):
-                    m = rect_mask(r, c, w, h, cols)
-                    if not m & blocked:
-                        lst.append(Placement(pid, r, c, w, h, m))
-        out[pid] = lst
+        cells = [(w, h, r, c) for w, h in sorted(dims) for r in range(rows - h + 1) for c in range(cols - w + 1)]
+        masks = ((w, h, r, c, rect_mask(r, c, w, h, cols)) for w, h, r, c in cells)
+        out[pid] = [Placement(pid, r, c, w, h, m) for w, h, r, c, m in masks if not m & blocked]
     return out
 
 
@@ -220,12 +215,7 @@ def difficulty_estimate(res: SolveResult) -> dict:
         return {"label": None, "basis": None}
     n = res.solution_count
     exact = res.count_kind == "exact"
-    if exact and n <= 2:
-        label = "Hard"
-    elif exact and n <= 12:
-        label = "Medium"
-    else:
-        label = "Easy"
+    label = "Hard" if exact and n <= 2 else ("Medium" if exact and n <= 12 else "Easy")
     return {"label": label, "basis": f"{'exactly' if exact else 'at least'} {n} solution{'s' if n != 1 else ''}", "estimated": True}
 
 

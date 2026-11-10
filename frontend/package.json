@@ -11,6 +11,8 @@
     "preview": "vite preview --host 0.0.0.0 --port 3000"
   },
   "dependencies": {
+    "@clerk/react": "6.17.0",
+    "@clerk/ui": "1.38.1",
     "lucide-react": "^1.70.0",
     "react": "18",
     "react-dom": "18"

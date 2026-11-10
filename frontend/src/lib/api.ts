@@ -1,5 +1,7 @@
 import type { PieceId, Placement, Rect } from '../engine/types';
 import type { BlackPlacement } from '../engine/black';
+import type { Progress } from './storage';
+import type { DailyState } from './daily';
 
 const BASE = `${import.meta.env.REACT_APP_BACKEND_URL}/api`;
 const GUEST_KEY = 'blockfit.v1.guest';
@@ -41,12 +43,17 @@ export function guestToken(): string {
   return t;
 }
 
+let authToken: (() => Promise<string | null>) | null = null;
+export const setAuthToken = (f: typeof authToken) => { authToken = f; };
+export const hasAuth = () => authToken !== null;
+
 async function call<T>(path: string, body?: unknown, method = body === undefined ? 'GET' : 'POST'): Promise<T> {
   let res: Response;
   try {
+    const token = authToken ? await authToken().catch(() => null) : null;
     res = await fetch(`${BASE}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-Guest-Token': guestToken() },
+      headers: { 'Content-Type': 'application/json', 'X-Guest-Token': guestToken(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -73,6 +80,11 @@ export const api = {
   reveal: (attemptId: string) => call<{ solution: Placement[] }>(`/attempts/${attemptId}/reveal`, {}),
   complete: (attemptId: string, body: { placements: Placement[]; elapsedMs: number; moves: number; revealed: boolean }) =>
     call<CompletionResult>(`/attempts/${attemptId}/complete`, body),
+  me: () => call<{ username: string | null; signedIn: boolean }>('/players/me'),
+  checkUsername: (u: string) => call<{ available: boolean; reason: string | null }>(`/players/check?username=${encodeURIComponent(u)}`),
+  claimUsername: (username: string) => call<{ username: string }>('/players/username', { username }),
+  link: () => call<{ username: string | null; signedIn: boolean }>('/account/link', {}),
+  sync: (body: { progress: Progress; daily: DailyState }) => call<{ progress: Progress; daily: DailyState }>('/account/progress', body, 'PUT'),
   consent: (attemptId: string, shareConsent: boolean, nickname: string) => call<{ shareConsent: boolean }>(`/attempts/${attemptId}/consent`, { shareConsent, nickname }),
 };
 

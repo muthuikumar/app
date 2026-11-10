@@ -11,14 +11,16 @@ export function useRoute() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  const navigate: Navigate = (to) => {
-    window.history.pushState(null, '', to);
-    setPath(to);
-    window.scrollTo(0, 0);
-  };
+  const navigate: Navigate = (to) => { go(to); window.scrollTo(0, 0); };
   const url = new URL(path, window.location.origin);
   return { pathname: url.pathname, params: url.searchParams, navigate };
 }
+
+/** Navigates from anywhere (incl. Clerk); every useRoute() re-renders via popstate. */
+export const go = (to: string, replace = false) => {
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', to);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
 
 export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
 

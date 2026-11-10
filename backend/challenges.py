@@ -11,11 +11,12 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from pymongo import ASCENDING, DESCENDING, IndexModel, ReturnDocument
 
 import solver as S
+from accounts import guest_hash, optional_user, require_username
 
 SCHEMA_VERSION = "1.1"
 CHECK_TIME_LIMIT = 4.0
@@ -27,6 +28,7 @@ INDEXES = {
     "challenges": [
         IndexModel([("share_id", ASCENDING)], name="share_id", unique=True),
         IndexModel([("creator_hash", ASCENDING), ("created_at", DESCENDING)], name="creator_created"),
+        IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)], name="owner_created"),
     ],
     "attempts": [
         IndexModel([("attempt_id", ASCENDING)], name="attempt_id", unique=True),
@@ -105,12 +107,6 @@ def iso(dt: datetime | None) -> str | None:
     return dt.isoformat() if dt else None
 
 
-def guest_hash(token: str | None) -> str:
-    if not token or not (16 <= len(token) <= 128):
-        raise HTTPException(400, "Missing or invalid guest token.")
-    return hashlib.sha256(token.encode()).hexdigest()
-
-
 class RateLimiter:
     def __init__(self) -> None:
         self.hits: dict[str, deque] = defaultdict(deque)
@@ -144,6 +140,7 @@ def obstacles_of(placements: list[dict]) -> list[dict]:
 
 
 async def run_analysis(placements: list[BlackPlacement]) -> dict:
+    blocked = 0
     try:
         blocked = S.validate_black_layout([p.model_dump() for p in placements])
     except S.LayoutError as e:
@@ -236,9 +233,10 @@ def build_router(db) -> APIRouter:
         return public_check(await run_analysis(body.blackPlacements))
 
     @r.post("/challenges")
-    async def publish(body: PublishIn, request: Request, x_guest_token: str | None = Header(None)):
+    async def publish(body: PublishIn, request: Request, x_guest_token: str | None = Header(None), user: dict | None = Depends(optional_user)):
         limiter.check(request, "publish", 8)
         creator = guest_hash(x_guest_token)
+        player = await require_username(db, creator, user)
         result = await run_analysis(body.blackPlacements)  # never trust a client-side check
         if result["status"] != S.SOLVABLE:
             raise HTTPException(422, {"status": result["status"], "message": result.get("error") or {
@@ -261,7 +259,8 @@ def build_router(db) -> APIRouter:
             "solution_count": {"value": result["solutionCount"], "kind": result["countKind"]},
             "difficulty": result["difficulty"],
             "creator_hash": creator,
-            "creator_nickname": clean_text(body.nickname, "nickname"),
+            "creator_nickname": player["username"],
+            "owner_user_id": user["user_id"] if user else None,
             "title": clean_text(body.title, "title"),
             "message": clean_text(body.message, "message"),
             "remix_of": remix_of,
@@ -274,9 +273,10 @@ def build_router(db) -> APIRouter:
         return {"shareId": doc["share_id"], "path": f"/challenge/{doc['share_id']}", "challenge": public_challenge(doc)}
 
     @r.get("/challenges/mine")
-    async def mine(x_guest_token: str | None = Header(None)):
+    async def mine(x_guest_token: str | None = Header(None), user: dict | None = Depends(optional_user)):
         creator = guest_hash(x_guest_token)
-        docs = await db.challenges.find({"creator_hash": creator}).sort("created_at", -1).to_list(100)
+        query = {"$or": [{"creator_hash": creator}, {"owner_user_id": user["user_id"]}]} if user else {"creator_hash": creator}
+        docs = await db.challenges.find(query).sort("created_at", -1).to_list(100)
         out = []
         for d in docs:
             names = await db.attempts.find(
@@ -294,13 +294,14 @@ def build_router(db) -> APIRouter:
         return public_challenge(doc)
 
     @r.post("/challenges/{share_id}/attempts")
-    async def start_attempt(share_id: str, body: AttemptIn, request: Request, x_guest_token: str | None = Header(None)):
+    async def start_attempt(share_id: str, body: AttemptIn, request: Request, x_guest_token: str | None = Header(None), user: dict | None = Depends(optional_user)):
         limiter.check(request, "attempt", 30)
         player = guest_hash(x_guest_token)
+        profile = await require_username(db, player, user)
         await get_challenge(share_id)
         attempt = {
             "attempt_id": secrets.token_urlsafe(16), "share_id": share_id, "player_hash": player,
-            "player_nickname": clean_text(body.nickname, "nickname"), "status": "started", "started_at": now(),
+            "player_nickname": profile["username"], "status": "started", "started_at": now(),
             "completed_at": None, "elapsed_ms": None, "server_elapsed_ms": None, "moves": 0, "hints_used": 0,
             "hint_pieces": [], "revealed": False, "share_consent": False,
         }
@@ -389,7 +390,7 @@ def build_router(db) -> APIRouter:
         att = await get_attempt(attempt_id, x_guest_token)
         if att["status"] != "completed":
             raise HTTPException(409, "Finish the challenge first.")
-        nickname = clean_text(body.nickname, "nickname") or att.get("player_nickname", "")
+        nickname = att.get("player_nickname", "")
         await db.attempts.update_one({"attempt_id": attempt_id}, {"$set": {"share_consent": body.shareConsent, "player_nickname": nickname}})
         return {"shareConsent": body.shareConsent, "nickname": nickname}
 
