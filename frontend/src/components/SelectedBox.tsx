@@ -15,12 +15,12 @@ export const SelectedBox = ({ s, cell, onPointerDown, onRotate }: Props) => {
     <div data-testid="selected-piece-card" className="col-span-2 row-span-2 flex flex-col overflow-hidden rounded-xl border border-line bg-raised/70">
       <div data-testid="selected-piece-box" data-piece={id ?? ''} aria-label={id ? `Selected ${PIECES[id].name}, drag onto the board` : 'No block selected'}
         onPointerDown={(e) => id && onPointerDown(id, e)}
-        className={`relative flex flex-1 touch-none items-center justify-center p-2 ${id ? 'cursor-grab' : ''}`}>
-        <div className="relative" style={{ width: cell * 5, height: cell * 5,
+        className={`relative flex min-w-0 flex-1 touch-none items-center justify-center p-2 ${id ? 'cursor-grab' : ''}`}>
+        <div className="relative aspect-square max-h-full" style={{ width: `min(100%, ${cell * 5}px)`,
           backgroundImage: 'linear-gradient(to right, rgba(148,163,184,.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,.12) 1px, transparent 1px)',
-          backgroundSize: `${cell}px ${cell}px` }}>
+          backgroundSize: '20% 20%' }}>
           {id && d ? (
-            <div className="absolute" style={{ width: d.w * cell, height: d.h * cell, left: Math.floor((5 - d.w) / 2) * cell, top: Math.floor((5 - d.h) / 2) * cell }}>
+            <div className="absolute" style={{ width: `${d.w * 20}%`, height: `${d.h * 20}%`, left: `${Math.floor((5 - d.w) / 2) * 20}%`, top: `${Math.floor((5 - d.h) / 2) * 20}%` }}>
               <PieceBody id={id} w={d.w} h={d.h} />
             </div>
           ) : (

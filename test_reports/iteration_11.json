@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only test of the combined 5x5 preview + Rotate card and the margin alignment. LAYOUT: at 390x844, 375x667 and 768x1024, selected-piece-card is one bordered card (1px border, 12px radius). It contains selected-piece-box (5x5 grid, label top-left) and rotate-piece-button as a 40px strip at the bottom (border-t). The card spans the left 2 of 4 columns and 2 rows. Its bottom matches the C/D bottom exactly. A-D sit 2x2 on the right and E-H in a full row below. piece-area left/right edges equal .board-size edges (0px difference) at all three mobile/tablet sizes and on the daily puzzle. There is no scroll at any size (scrollWidth/Height = viewport). At 1920x800 the card is 180x212 with Rotate 44px inside, there is no scroll and the layout looks right. ROTATE: D 5x2 -> 2x5 -> 5x2 changes both the preview label and the tray label (375 and 1920). On the daily puzzle, Rotate is disabled for A 3x3 and B 2x2 and enabled for D and E. Rotate is disabled while the solution is shown and after the win (box shows 'Solved!'). REGRESSION: auto-select D, then E after a tap-place, then F after a mouse drag. Mouse drag from the preview box shows drag-preview and places E. A touch PointerEvent drag on the daily puzzle places E at 0-0. Undo -> 'Last move undone.'. Solution/Hide -> 'Back to your board.' with E re-selected. Reset -> 'Board cleared...'. A full solve at 1920 opens the win modal (Next level/Replay/All levels). No page errors. ONE BUG at 375x667 (short phones): the card is only 117px wide. The 5x5 grid (fixed 120px + p-2 padding) shrinks to 99px, so 5-wide pieces (D 5x2, H 5x1) overflow the grid and are clipped by the card's overflow-hidden (piece right edge 196.5 vs box right 183.5, about 13px cut off). This is visible in the screenshot.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SelectedBox (375x667 and any viewport where match-board hits its 240px min-width)", "issue": "The preview cell is fixed at 24px (5x5 = 120px) plus p-2 padding (16px), which needs 136px, but the card is 117px wide. The grid flex-shrinks to 99px, so 5-wide pieces (D, H) spill past it and are clipped by overflow-hidden on the card. D is visibly cut off on the right. Fix: derive the cell from the card width (e.g. a ResizeObserver, or cell = min(24, (cardWidth-16)/5)), or use CSS grid sizing with aspect-square and percentage cells.", "selector": "[data-testid=selected-piece-box]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play screen 375x667", "issues": ["The 5x5 grid is not centred in the box because it shrinks and the piece overflows. Same root cause as the bug above."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Make SelectedBox cell size responsive to the card width so the 5x5 grid fits at 375x667 (card 117px). Currently D/H are clipped by about 13px."],
+  "critical_code_review_comments": [
+    "GameScreen: the keyboard 'R' handler calls rotate() without the canRotate guard, so it toggles s.rotated for square pieces (visually a no-op but persisted to the session and plays the rotate sfx). Consider reusing the same canRotate check.",
+    "SelectedBox: cell={trayCell === 8 ? 24 : 30} is breakpoint-based only and ignores the actual card width (root cause of the 375x667 clipping)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "95% (one clipping bug at 375x667)"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Level 1 solution: D 6-0, E 0-6, F 6-5, H 5-3 (clues A,B,C,G). The daily puzzle has all 8 pieces free (A auto-selected), so use it for square-piece rotate checks. To check the clip bug, compare the right edge of '[data-testid=selected-piece-box] .absolute' with the box's right edge at 375x667 with D selected."
+}
