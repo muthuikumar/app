@@ -10,6 +10,7 @@ import { Board } from './Board';
 import { Tray } from './Tray';
 import { Controls, RotateControl } from './Controls';
 import { Hud } from './Hud';
+import { SelectedBox } from './SelectedBox';
 import { PieceBody } from './Piece';
 import { ConfirmSolution, WinModal } from './WinModal';
 
@@ -70,6 +71,12 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
     if (s.errorTick) boardRef.current?.parentElement?.animate(
       [{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 240 });
   }, [s.errorTick]);
+
+  useEffect(() => {
+    if (s.selected || s.solved || s.showSolution || drag.floating) return;
+    const next = s.level.pieces.find((id) => !s.placed[id] && !s.locked.includes(id));
+    if (next) dispatch({ type: 'SELECT', id: next, quiet: true });
+  }, [s.selected, s.solved, s.showSolution, s.placed, s.locked, s.level.pieces, drag.floating]);
 
   const rotate = () => { if (s.selected) { dispatch({ type: 'ROTATE' }); drag.clearGhost(); sfx.rotate(); } };
   const undo = () => { dispatch({ type: 'UNDO' }); sfx.undo(); };
@@ -138,7 +145,10 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
           <h2 className="mt-1 font-display text-lg font-extrabold">Fit every coloured block</h2>
         </div>
-        <RotateControl s={s} onRotate={rotate} />
+        <div className="flex items-stretch gap-2">
+          <SelectedBox s={s} cell={trayCell === 8 ? 17 : 26} onPointerDown={drag.onTrayDown} />
+          <RotateControl s={s} onRotate={rotate} />
+        </div>
         <Tray s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         <div className="hidden lg:block">
           <div className="h-2 overflow-hidden rounded-full bg-raised">

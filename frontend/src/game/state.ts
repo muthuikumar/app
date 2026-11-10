@@ -29,7 +29,7 @@ export type SavedSession = Pick<GameState, 'placed' | 'locked' | 'rotated' | 'mo
 
 export type Action =
   | { type: 'LOAD'; level: Level; saved?: SavedSession | null }
-  | { type: 'SELECT'; id: PieceId }
+  | { type: 'SELECT'; id: PieceId; quiet?: boolean }
   | { type: 'DESELECT' }
   | { type: 'ROTATE' }
   | { type: 'PLACE'; id: PieceId; rect: Rect }
@@ -92,7 +92,7 @@ export function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case 'SELECT':
       if (s.locked.includes(a.id) || s.placed[a.id]) return s;
-      return { ...s, selected: a.id, message: { text: `${PIECES[a.id].name} selected — drop it on the board.`, kind: 'info' } };
+      return { ...s, selected: a.id, message: a.quiet ? s.message : { text: `${PIECES[a.id].name} selected — drop it on the board.`, kind: 'info' } };
     case 'DESELECT':
       return { ...s, selected: null };
     case 'ROTATE':

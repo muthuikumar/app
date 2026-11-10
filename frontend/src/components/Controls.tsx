@@ -16,17 +16,17 @@ const Btn = ({ testid, label, onClick, disabled, children, accent, compact }: {
     aria-label={label}
     className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border font-bold uppercase tracking-wider transition-[background-color,transform,opacity] duration-150 active:scale-95 disabled:pointer-events-none disabled:opacity-35
       ${compact ? 'min-h-[40px] text-[8.5px] lg:min-h-[48px] lg:text-[10px]' : 'min-h-[48px] text-[10px] lg:min-h-[58px] lg:text-[11px]'}
-      ${accent ? 'border-lime bg-lime text-ink hover:bg-lime/90' : 'border-line bg-raised text-slate-200 hover:bg-line'}`}
+      ${accent ? 'border-lime/70 bg-lime/10 text-lime hover:bg-lime/20' : 'border-line bg-raised text-slate-200 hover:bg-line'}`}
   >
-    {children}
-    <span className="leading-none">{label}</span>
+        {children}
+        {compact ? <span className="leading-none">{label}</span> : <span className="leading-none">{label}<span className="mt-1 block text-[8px] font-medium normal-case tracking-normal text-muted">Turn 90°</span></span>}
   </button>
 );
 
 export const RotateControl = ({ s, onRotate }: { s: GameState; onRotate: () => void }) => {
   const frozen = s.solved || s.showSolution;
   return (
-    <div className="flex">
+    <div className="flex flex-1 self-stretch">
       <Btn testid="rotate-piece-button" label="Rotate" onClick={onRotate} disabled={!s.selected || frozen} accent={!!s.selected && !frozen}>
         <RotateCw className="h-4 w-4" />
       </Btn>

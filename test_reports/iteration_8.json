@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only test of the new top-actions row (Undo/Hint/Reset/Solution icon buttons) on every play screen. LEVEL PLAY: at 390x844 the HUD is on top, top-actions sits at y=131, then the message line, the board (208-556), Rotate (573) and the tray (bottom 767). At 1920x800 top-actions is at y=100, directly above the board (217) in the left column, and Rotate is above the tray in the right panel. Both sizes have scrollWidth equal to the viewport and scrollHeight equal to the viewport, so there is no horizontal overflow and no page scroll. Every button has a matching title and aria-label (Undo, Hint, Reset, Solution) and a tiny label under the icon. The hint-count badge shows 3. 375x667 and 768x1024 also have no overflow or scroll, though at 375x667 the board shrinks to 222px. BEHAVIOUR: selecting tray piece H enables Rotate, and Rotate changes it 5x1 -> 1x5 -> 5x1. Tapping cell 7-0 places H, and Undo removes it. Hint places D and the badge goes 3 -> 2. Reset clears user-placed pieces with the message 'Board cleared. Hints used stay spent.'; hint-locked pieces and the badge count are kept, which is how the reducer is written. Solution opens the confirm modal; Show solution turns the button into 'Hide' (aria-label Hide) and disables Undo, Hint and Rotate; Hide brings back 'Solution'. DAILY: the same 4 buttons appear, with badge 3 and the same layout. FRIEND CHALLENGE: using the existing challenge YBUke2CSNZUUOune in a fresh guest context, I claimed username TEST_t84172 and pressed Play. All 4 buttons show, because ChallengeScreen never passed noAssist (same as before). The remote hint worked: badge 3 -> 2, message 'Hint: Yellow · wide locked into place.'. CREATOR TEST-PLAY: K1(0,0), K2 rotated at (4,2), K3(4,7), then Check, then Test my puzzle. Top-actions has only Undo and Reset, so the noAssist hide is kept, and Rotate is still below the board. No console errors seen.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play screen, mobile", "issues": ["Long titles are truncated in the HUD ('Expert of the d…', 'CHALLENGE · BY T…'). This is cosmetic.", "When Hint is disabled (solution shown or 0 left), the amber badge fades with the button. That is fine, but at 0 hints a '0' badge is still shown; it could be hidden.", "At 375x667 the board is about 222px wide, which is quite small, because .board-size uses calc(100dvh - 430px). Acceptable."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Controls.tsx: the Btn compact sizes (40px min-height on mobile) are just under the 44px touch-target guideline. Consider min-h-[44px].",
+    "Controls.tsx: the hint-count badge has no aria label, so screen readers hear '3 Hint'. aria-label='Hint' on the button overrides the content, which means the remaining-hint count is not announced. Consider aria-label={`Hint (${hintsLeft} left)`}."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested flows"},
+  "test_credentials": "Not needed. Guest username TEST_t84172 was claimed.",
+  "seed_data_creation": "Guest username TEST_t84172 (there is no delete API). Nothing was published. The creator test-play draft was left unpublished.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use existing challenge YBUke2CSNZUUOune for challenge play to avoid the publish rate limit. Level 1 clues are A, B, C and G; tray-piece-H at board-cell-7-0 is a valid placement. Fill the username input with keyboard.type after a 1.5s wait, because page.fill right after load did not register. The browser tool rewrites screenshot paths, so do not use f-strings in path."
+}

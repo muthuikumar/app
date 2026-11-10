@@ -54,7 +54,7 @@ body::before {
   background-size: 12.5% 12.5%;
 }
 
-.board-size { width: min(100%, calc(100dvh - 430px)); min-width: 240px; }
+.board-size { width: min(100%, calc(100dvh - 480px)); min-width: 240px; }
 @media (min-width: 1024px) { .board-size { width: min(100%, calc(100dvh - 250px), 600px); } }
 
 .ghost-valid { background: rgba(200, 245, 66, .22); border: 2px dashed #C8F542; box-shadow: 0 0 18px rgba(200,245,66,.35); border-radius: 7px; }
