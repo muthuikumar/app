@@ -47,8 +47,13 @@ def _is_production() -> bool:
 def _client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        return forwarded.split(",")[-1].strip()  # last hop is appended by our ingress; earlier hops are client-controlled
     return request.client.host if request.client else ""
+
+
+def _request_origin(request: Request) -> str:
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
+    return f"https://{host}"
 
 
 @clerk_router.get("/clerk/config")
@@ -127,4 +132,7 @@ def require_user(request: Request) -> dict:
     if not token:
         raise HTTPException(status_code=401, detail="Not signed in")
     claims = verify_session_token(token)
+    azp = claims.get("azp")
+    if azp and azp.rstrip("/") != _request_origin(request):
+        raise HTTPException(status_code=401, detail="Session was issued for a different site")
     return {"user_id": claims["sub"], "session_id": claims.get("sid"), "claims": claims}
