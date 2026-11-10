@@ -6,11 +6,12 @@ export const AccountChip = ({ onSignIn }: { onSignIn: () => void }) => {
   const { username } = usePlayer();
   return (
     <div className="flex items-center gap-2">
-      {username && <span data-testid="home-username" className="hidden max-w-[140px] truncate rounded-xl border border-line bg-raised px-3 py-2.5 font-mono text-xs text-lime sm:block">@{username}</span>}
+      {username && <span data-testid="home-username" className="max-w-[88px] truncate rounded-xl border border-line bg-raised px-2.5 py-2.5 font-mono text-xs text-lime sm:max-w-[140px] sm:px-3">@{username}</span>}
       <Show when="signed-out">
         <button type="button" data-testid="home-sign-in-button" onClick={onSignIn}
+          aria-label="Sign in"
           className="flex h-11 items-center gap-1.5 rounded-xl border border-line bg-raised px-3 text-xs font-semibold transition-colors hover:border-lime/60 hover:bg-line">
-          <LogIn className="h-4 w-4" /> Sign in
+          <LogIn className="h-4 w-4" /> <span className={username ? 'hidden sm:inline' : ''}>Sign in</span>
         </button>
       </Show>
       <Show when="signed-in">

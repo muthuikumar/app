@@ -1,0 +1,35 @@
+{
+  "summary": "Regression tests for the solver/check/publish/play flow and the new username gate and optional Clerk login. BACKEND: all 53 pytest tests pass across 5 files. test_solver has 16, test_challenge_api 7, test_challenge_edge_cases 3, test_accounts 3 (including real Clerk JWT link/sync) and the new test_iter6_regression 24. The files were run separately because of the publish rate limit. Check difficulty labels are correct: EXPERT_01 gives Hard (exactly 1), ORIGINAL gives Medium (exactly 12) and the K3(0,7) variant gives Easy. UNSOLVABLE returns label null. Seven kinds of invalid layout all return 200 with status INVALID and an error message, with no crash (empty list, missing piece, overlap, out of board, negative row, bad rotation, duplicate piece). An unknown pieceId returns 422. Publish without a username returns 409 USERNAME_REQUIRED and works after a username is claimed; creatorNickname is the server username, so a spoofed nickname is ignored. The public GET leaks no solution, hash, creator_hash or owner. Play without a username returns 409; after claiming one, the attempt, hint, complete and consent calls all work. Username rules: too short, too long, spaces, hyphens, non-ASCII and blocked words (admin, griddare) all return 422 and show as unavailable in /players/check. A duplicate in different case returns 409. Renaming frees the old name. A missing guest token returns 400. /account/* returns 401 without auth, and a bad Bearer token returns 401. FRONTEND (390x844): Home shows the Sign in button and the optional sync note. /sign-in shows the Clerk email form with the 'optional' note. Level 1 is playable without signing in (34 level cards, game screen loads). Create flow: K1(0,0), K2 rotated at (4,2) and K3(4,7), then Check, gives 'Exactly 12 solutions' (Medium). The Publish panel shows 'Create your user ID first' and Publish stays disabled. The username input strips invalid characters ('bad name!' becomes 'badname'). Live status shows 'Use 3–16…' and 'That username isn't allowed' with Save disabled, then 'Available'. After saving, the panel shows 'Daring as @TEST_m…' with a Change button, Publish is enabled, and the share link /challenge/<id> is produced. A fresh guest context on the share link sees the creator name and 'Pick a username to play' with Play disabled. Entering the creator's name shows 'That username is taken.'. After saving a new name it shows 'Playing as @TEST_g…', Play is enabled, the game screen loads, and the username persists after reload. Clerk: UI sign-up with a +clerk_test email in headless Chromium got stuck at /sign-up/protect-check (Clerk bot protection; the probe requests to client.protect.clerk.com are aborted in the automation browser). Sign-in with a user created through the Clerk Backend API (password, then the client-trust code 424242) works. The home page shows home-user-button and the sync note 'Signed in — your progress syncs across devices'. The session survives a refresh, getToken() works, and PUT /api/account/progress returns 200 with the Bearer token. Sign-out returns to the Sign in button.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/players/check", "issue": "Does not strip whitespace while POST /players/username does, so ' abc' is reported invalid by check but accepted by claim. The frontend already sanitises input, so this has no user impact."},
+      {"endpoint": "require_user (clerk_auth.py)", "issue": "Falls back to the __session cookie, so same-origin fetches without a Bearer token are authenticated (PUT /account/progress returned 200 in the browser without the header). optional_user only checks the header, so the two dependencies behave differently. This is intentional per the docstring; just be aware of the cookie/CSRF surface. The impact is low because the data is merged with max/min."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AccountChip", "issue": "home-username chip uses 'hidden sm:block', so the @username is never shown in the home header at 390px mobile. It only appears in the sync note.", "selector": "[data-testid='home-username']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_iter6_regression.py", "/app/backend/tests/test_accounts.py", "/app/backend/tests/test_challenge_api.py", "/app/backend/tests/test_challenge_edge_cases.py", "/app/backend/tests/test_solver.py", "/app/test_reports/pytest/iter6_regression.xml"],
+  "action_items": [
+    "Optional: strip the username in GET /api/players/check so it matches the claim endpoint",
+    "Optional: show the @username chip on mobile in the home header (remove 'hidden sm:block' or use a compact version)"
+  ],
+  "critical_code_review_comments": [
+    "solver.difficulty_estimate conditional expression and legal_placements comprehensions are correct; brute-force counts still match (12 for ORIGINAL)",
+    "In challenges.py, the `blocked = 0` initialisation in run_analysis is harmless and the INVALID path returns early",
+    "In challenges.complete, `first = True` is always true. The idempotent early return makes it correct, but the variable is dead code; a race between two concurrent completes could double-increment stats.completions (use find_one_and_update with a status != completed filter)",
+    "accounts.link deletes the device player doc when the account already has one, which silently drops that device's username"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter6_regression.py (new)", "/app/backend/tests/make_clerk_user.py (new helper that creates a +clerk_test Clerk user via the Backend API and prints only the email)"],
+  "success_rate": {"backend": "100% (53/53)", "frontend": "100% of requested flows; the Clerk UI sign-up path was blocked by Clerk bot protection in headless mode, and sign-in was verified instead"},
+  "test_credentials": "Clerk test user gdui9fedf4+clerk_test@example.com / Gd-Test-pass-9871! (verification code 424242). /app/memory/test_credentials.md is stale and still says 'No authentication'; it should be updated.",
+  "seed_data_creation": "Created TEST_/T_/T6_ guest usernames and the published challenge f3Zm9H5RAkAcHLN_ ('TEST iter6 gate', creator TEST_md50693), plus pytest challenges and Clerk test users (gd*+clerk_test). There is no delete API for challenges or players, so they were left in place.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run each pytest file separately and wait about 60s between files that publish (8/min rate limit). The Vite dev websocket sometimes drops and triggers a full page reload during long Playwright scripts (console: '[vite] server connection lost'); just rerun. Create tap-to-place: click black-tray-Kx, optionally create-rotate-button, then click create-cell-r-c. For Clerk UI tests, use sign-in with a user from tests/make_clerk_user.py (sign-up hits protect-check in headless mode). After the password step Clerk asks for a client-trust code: type 424242."
+}

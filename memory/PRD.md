@@ -25,7 +25,11 @@ Fresh modern redesign · Hint places & locks one correct piece · 3 hints/level 
 - 2026-06: GridDare rebrand — navy/lime tokens, Montserrat/Poppins, tile-G SVG logo system + icons + OG card (scripts/brand_assets.py), splash screen, new home (Play Puzzles → /play, Create a Challenge, My Challenges with Created/Received tabs), branded share texts & result card. Storage keys unchanged (progress retained). iteration_5 all flows pass. Docs: /app/docs/BRAND.md.
 - 2026-06: Logo update to Brand Book "Blocked Grid" symbol (scripts/brand_assets_v2.py, brand-tokens.json, pwa-192/512, favicon-32), tagline "Set the Blocks. Solve the Dare.", brand copy (Play/Create Challenge/Check Puzzle/Challenge a Friend/Rematch); fixed obstacles now grey-shaded for visibility.
 - Raw extraction kept at /app/memory/bb_raw.json
+- 2026-06: Accounts — optional email sign-in (Emergent-managed Clerk), syncs progress/stars/streak and My Challenges; unique username (3–16 [A-Za-z0-9_], case-insensitive) required before publishing AND before playing a challenge link (guests can claim without email). Backend: accounts.py, clerk_auth.py; iteration_6 53/53 backend + frontend flows pass.
+- 2026-06: Code-review fixes (solver label/nesting, run_analysis blocked init), username check trims whitespace, mobile header shows @username.
 
 ## Backlog
+- P0: Landing page (overview, Play in browser, Google Play/App Store buttons) — questions sent, awaiting user answers
+- P1: Optional Google sign-in (web). Google Play Games sign-in only possible after a native Android/TWA release
 - P1: Sliding Block Puzzle 12 Challenges pack (PDF 1)
 - P2: Level editor, daily puzzle, haptics, share result

@@ -111,6 +111,7 @@ def build_accounts_router(db) -> APIRouter:
 
     @r.get("/players/check")
     async def check(username: str = ""):
+        username = username.strip()
         problem = username_problem(username)
         if problem:
             return {"available": False, "reason": problem}
