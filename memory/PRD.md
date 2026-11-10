@@ -27,6 +27,7 @@ Fresh modern redesign · Hint places & locks one correct piece · 3 hints/level 
 - Raw extraction kept at /app/memory/bb_raw.json
 - 2026-06: Accounts — optional email sign-in (Emergent-managed Clerk), syncs progress/stars/streak and My Challenges; unique username (3–16 [A-Za-z0-9_], case-insensitive) required before publishing AND before playing a challenge link (guests can claim without email). Backend: accounts.py, clerk_auth.py; iteration_6 53/53 backend + frontend flows pass.
 - 2026-06: Code-review fixes (solver label/nesting, run_analysis blocked init), username check trims whitespace, mobile header shows @username.
+- 2026-06: Security audit fixes — account APIs accept Bearer only (no cookie, so no CSRF), CORS credentials off and no '*' default, solver calls capped at 4 concurrent (503 "busy" after 5s). iteration_7: 63/63 backend + frontend pass. Open notes: rotate the Clerk test secret before going live; rate limits rely on the platform ingress X-Forwarded-For.
 
 ## Backlog
 - P0: Landing page (overview, Play in browser, Google Play/App Store buttons) — questions sent, awaiting user answers

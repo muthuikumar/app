@@ -26,8 +26,9 @@ SOLVER_SLOTS = asyncio.Semaphore(4)
 
 async def run_solver(fn, *args, **kwargs):
     try:
-        await asyncio.wait_for(SOLVER_SLOTS.acquire(), timeout=5)
-    except asyncio.TimeoutError:
+        async with asyncio.timeout(5):
+            await SOLVER_SLOTS.acquire()
+    except TimeoutError:
         raise HTTPException(503, "The puzzle checker is busy. Please try again in a moment.")
     try:
         return await asyncio.to_thread(fn, *args, **kwargs)
