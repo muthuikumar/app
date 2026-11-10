@@ -18,16 +18,16 @@ const Btn = ({ testid, label, onClick, disabled, children, accent, compact }: {
       ${compact ? 'min-h-[40px] text-[8.5px] lg:min-h-[48px] lg:text-[10px]' : 'min-h-[48px] text-[10px] lg:min-h-[58px] lg:text-[11px]'}
       ${accent ? 'border-lime/70 bg-lime/10 text-lime hover:bg-lime/20' : 'border-line bg-raised text-slate-200 hover:bg-line'}`}
   >
-        {children}
-        {compact ? <span className="leading-none">{label}</span> : <span className="leading-none">{label}<span className="mt-1 block text-[8px] font-medium normal-case tracking-normal text-muted">Turn 90°</span></span>}
+    {children}
+    <span className="leading-none">{label}</span>
   </button>
 );
 
 export const RotateControl = ({ s, onRotate }: { s: GameState; onRotate: () => void }) => {
   const frozen = s.solved || s.showSolution;
   return (
-    <div className="flex flex-1 self-stretch">
-      <Btn testid="rotate-piece-button" label="Rotate" onClick={onRotate} disabled={!s.selected || frozen} accent={!!s.selected && !frozen}>
+    <div className="flex">
+      <Btn compact testid="rotate-piece-button" label="Rotate 90°" onClick={onRotate} disabled={!s.selected || frozen} accent={!!s.selected && !frozen}>
         <RotateCw className="h-4 w-4" />
       </Btn>
     </div>

@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of the 5x5 selected-block box, auto-select, and Rotate placement across all play screens. LAYOUT: At 390x844 on level 1, the box sits at x12 y549 (95x95), on the left directly under the board (board bottom 541). Rotate is to its right (x115, 263 wide, same height) and the tray is below (y652-790). scrollWidth and scrollHeight equal the viewport (390x844). At 1920x800 the box is at the top of the right panel (1109,153, 140x140), Rotate is to its right (1257,153), and the tray is below (y309); scroll is 1920x800. data-piece matches the selected id, and selected-piece-label shows 'D · 5×2'. AUTO-SELECT: on entering level 1, D (the first unplaced, unlocked piece) is selected with tray data-state=selected. After each placement the next piece is selected automatically (D -> E -> F -> H), and the message stays 'Nice fit — keep going.'. After Undo the next free piece is picked again, the message 'Last move undone.' is kept, and the same happens after Replay. ROTATE: D 5×2 -> 2×5 -> 5×2 in both the box label and the tray label. PLACEMENT: tapping board-cell-6-0 places D. Mouse drag from the box shows the drag-preview with ghost valid=true and places E (and all 4 pieces on desktop). A touch PointerEvent drag (pointerType touch) from the box places F. Tapping a tray piece (F, D, C) changes the box and the tray highlight. REGRESSION: Hint takes the badge 3 -> 2 and places D, then auto-selects E. Reset gives 'Board cleared. Hints used stay spent.'. Show solution clears the selection, disables Rotate, and dragging from the box does nothing. Hide gives 'Back to your board.' and auto-selects E again. The win flow works (3-star modal; Replay auto-selects D). DAILY: the box is shown with A auto-selected and no overflow. FRIEND CHALLENGE YBUke2CSNZUUOune: the box is shown with A selected. Remote hint takes the badge 3->2 and keeps A selected. CREATOR TEST-PLAY: K1(0,0), K2 rotated at (4,2), K3(4,7), Check, Test. The box is shown with A auto-selected, the hint button is still hidden (noAssist), and selecting C updates the box. There were no page errors or console errors in any run.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GameScreen keyboard Escape", "issue": "Escape dispatches DESELECT, but the auto-select effect at once selects the first available piece again. Escape now does nothing (if a later piece was selected, it jumps to the first one). Remove the Escape handler, or skip auto-select after an explicit deselect.", "selector": "[data-testid=selected-piece-box]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play screen, solution preview", "issues": ["While the solution is shown, the box shows 'Tap a block' even though the tray and board are frozen. Text such as 'Solution shown' or a dimmed empty state would be clearer."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: fix the Escape/auto-select conflict (LOW)", "Optional: change the empty-box copy while the solution preview is on"],
+  "critical_code_review_comments": [
+    "GameScreen.tsx auto-select effect: the dependency list includes s.placed and s.locked, but the guard (s.selected set) makes it cheap. This is fine.",
+    "SelectedBox: there is no keyboard or ARIA role for dragging (div with aria-label only). Consider role='img' or making it focusable for accessibility."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested flows"},
+  "test_credentials": "Not needed. A guest username TEST_t9xxxx was claimed for the challenge.",
+  "seed_data_creation": "One guest username TEST_t9xxxx (there is no delete API). Nothing was published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Level 1: clues A,B,C,G. Solution: D at 6-0, E at 0-6, F at 6-5, H at 5-3. Auto-select order is D,E,F,H. For a mouse drag from selected-piece-box, release at board (c+w/2, r+h/2)*cell. For touch, dispatch PointerEvents with pointerType touch: the lift is 1.3 cells, so aim at y + 1.3 cells. Challenge YBUke2CSNZUUOune can be reused."
+}

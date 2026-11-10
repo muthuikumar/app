@@ -5,10 +5,10 @@ import { PIECES } from '../engine/pieces';
 import { orientedDims } from '../engine/engine';
 import { PieceMini } from './Piece';
 
-interface Props { s: GameState; cell: number; onPointerDown: (id: PieceId, e: React.PointerEvent) => void }
+interface Props { s: GameState; cell: number; bare?: boolean; onPointerDown: (id: PieceId, e: React.PointerEvent) => void }
 
-export const Tray = ({ s, cell, onPointerDown }: Props) => (
-  <div data-testid="piece-tray" className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
+export const Tray = ({ s, cell, bare, onPointerDown }: Props) => (
+  <div data-testid="piece-tray" className={bare ? 'contents' : 'grid grid-cols-4 gap-1.5 lg:gap-2.5'}>
     {s.level.pieces.map((id) => {
       const placed = s.placed[id];
       const locked = s.locked.includes(id);
@@ -22,7 +22,7 @@ export const Tray = ({ s, cell, onPointerDown }: Props) => (
           data-state={locked ? 'locked' : placed ? 'placed' : selected ? 'selected' : 'available'}
           aria-label={`${PIECES[id].name}, ${d.w} by ${d.h}`}
           onPointerDown={(e) => onPointerDown(id, e)}
-          className={`relative flex h-[66px] touch-none flex-col items-center justify-center gap-1 rounded-xl border transition-[background-color,border-color,opacity,transform] duration-150 active:scale-95 lg:h-[112px] lg:gap-2
+          className={`relative flex min-h-[66px] touch-none flex-col items-center justify-center gap-1 rounded-xl border transition-[background-color,border-color,opacity,transform] duration-150 active:scale-95 lg:min-h-[100px] lg:gap-2
             ${selected ? 'border-lime bg-lime/10 shadow-[0_0_0_2px_rgba(200,245,66,.35)]' : 'border-line bg-raised/70 hover:border-slate-500'}
             ${placed ? 'opacity-40' : ''} ${locked ? 'cursor-not-allowed' : 'cursor-grab'}`}
         >

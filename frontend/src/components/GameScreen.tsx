@@ -104,7 +104,6 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'r' || e.key === 'R') rotate();
-      else if (e.key === 'Escape') dispatch({ type: 'DESELECT' });
       else if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo();
     };
     window.addEventListener('keydown', onKey);
@@ -145,11 +144,13 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
           <h2 className="mt-1 font-display text-lg font-extrabold">Fit every coloured block</h2>
         </div>
-        <div className="flex items-stretch gap-2">
-          <SelectedBox s={s} cell={trayCell === 8 ? 17 : 26} onPointerDown={drag.onTrayDown} />
-          <RotateControl s={s} onRotate={rotate} />
+        <div data-testid="piece-area" className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
+          <div className="col-span-2 row-span-2 flex flex-col gap-1.5 lg:gap-2.5">
+            <SelectedBox s={s} cell={trayCell === 8 ? 24 : 30} onPointerDown={drag.onTrayDown} />
+            <RotateControl s={s} onRotate={rotate} />
+          </div>
+          <Tray bare s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         </div>
-        <Tray s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         <div className="hidden lg:block">
           <div className="h-2 overflow-hidden rounded-full bg-raised">
             <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-lime transition-[width] duration-300" style={{ width: `${(filled / open) * 100}%` }} />

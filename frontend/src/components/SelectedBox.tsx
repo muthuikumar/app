@@ -13,7 +13,7 @@ export const SelectedBox = ({ s, cell, onPointerDown }: Props) => {
   return (
     <div data-testid="selected-piece-box" data-piece={id ?? ''} aria-label={id ? `Selected ${PIECES[id].name}, drag onto the board` : 'No block selected'}
       onPointerDown={(e) => id && onPointerDown(id, e)}
-      className={`relative shrink-0 touch-none rounded-xl border border-line bg-raised/70 p-1 ${id ? 'cursor-grab' : ''}`}>
+      className={`relative flex flex-1 touch-none items-center justify-center rounded-xl border border-line bg-raised/70 p-1.5 ${id ? 'cursor-grab' : ''}`}>
       <div className="relative" style={{ width: cell * 5, height: cell * 5,
         backgroundImage: 'linear-gradient(to right, rgba(148,163,184,.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,.12) 1px, transparent 1px)',
         backgroundSize: `${cell}px ${cell}px` }}>
@@ -23,7 +23,7 @@ export const SelectedBox = ({ s, cell, onPointerDown }: Props) => {
           </div>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center text-[9px] font-semibold uppercase tracking-wider text-muted">
-            <MousePointerClick className="h-4 w-4" />Tap a block
+            <MousePointerClick className="h-4 w-4" />{s.showSolution ? 'Solution shown' : s.solved ? 'Solved!' : 'Tap a block'}
           </div>
         )}
       </div>
