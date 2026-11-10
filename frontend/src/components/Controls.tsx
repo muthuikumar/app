@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Lightbulb, RotateCcw, RotateCw, Undo2 } from 'lucide-react';
+import { Eye, EyeOff, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
 import type { GameState } from '../game/state';
 import { MAX_HINTS } from '../game/state';
 
@@ -22,17 +22,6 @@ const Btn = ({ testid, label, onClick, disabled, children, accent, compact }: {
     <span className="leading-none">{label}</span>
   </button>
 );
-
-export const RotateControl = ({ s, onRotate }: { s: GameState; onRotate: () => void }) => {
-  const frozen = s.solved || s.showSolution;
-  return (
-    <div className="flex">
-      <Btn compact testid="rotate-piece-button" label="Rotate 90°" onClick={onRotate} disabled={!s.selected || frozen} accent={!!s.selected && !frozen}>
-        <RotateCw className="h-4 w-4" />
-      </Btn>
-    </div>
-  );
-};
 
 export const Controls = ({ s, busy, noAssist, onUndo, onHint, onReset, onSolution }: Omit<Props, 'onRotate'>) => {
   const hintsLeft = MAX_HINTS - s.hintsUsed;

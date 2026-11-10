@@ -8,7 +8,7 @@ import { loadSession, saveSession } from '../lib/storage';
 import { sfx } from '../lib/sound';
 import { Board } from './Board';
 import { Tray } from './Tray';
-import { Controls, RotateControl } from './Controls';
+import { Controls } from './Controls';
 import { Hud } from './Hud';
 import { SelectedBox } from './SelectedBox';
 import { PieceBody } from './Piece';
@@ -139,16 +139,13 @@ export default function GameScreen({ level, isLast, muted, streak, autoStart, no
         </div>
       </section>
 
-      <aside className="mt-2 flex flex-col gap-2 lg:mt-0 lg:gap-4 lg:rounded-3xl lg:border lg:border-line lg:bg-surface/80 lg:p-6 lg:backdrop-blur-xl">
+      <aside className="match-board mt-2 flex flex-col gap-2 lg:mt-0 lg:gap-4 lg:rounded-3xl lg:border lg:border-line lg:bg-surface/80 lg:p-6 lg:backdrop-blur-xl">
         <div className="hidden lg:block">
           <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Your pieces</div>
           <h2 className="mt-1 font-display text-lg font-extrabold">Fit every coloured block</h2>
         </div>
         <div data-testid="piece-area" className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
-          <div className="col-span-2 row-span-2 flex flex-col gap-1.5 lg:gap-2.5">
-            <SelectedBox s={s} cell={trayCell === 8 ? 24 : 30} onPointerDown={drag.onTrayDown} />
-            <RotateControl s={s} onRotate={rotate} />
-          </div>
+          <SelectedBox s={s} cell={trayCell === 8 ? 24 : 30} onPointerDown={drag.onTrayDown} onRotate={rotate} />
           <Tray bare s={s} cell={trayCell} onPointerDown={drag.onTrayDown} />
         </div>
         <div className="hidden lg:block">

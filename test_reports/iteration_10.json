@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only test of the new piece-area layout (large 5x5 preview with Rotate in the left half, A-D 2x2 on the right, E-H in a row below) on level 1, the daily puzzle, a friend challenge and creator test-play. LAYOUT 390x844: piece-area is a 4-column grid (87px x4). selected-piece-box is at x12 y543 (180x134) and rotate-piece-button sits directly below it (x12 y683, 180x40). A (198,543), B (291,543), C (198,636) and D (291,636) fill the right 2 columns. E/F/G/H are at y729 across the full width. Board is 346px (y180-526). scrollWidth/Height = 390x844. LAYOUT 1920x800: box 1109,182 (180x164), Rotate below it (1109,356). A-D are at x1299/1394 in rows y182/y298. E-H are at y414. Board is 532px. Scroll = 1920x800. LAYOUT 375x667: same structure, board is 222px (cells 27.8px), no scroll. A full drag-to-win run works at this size. piece-tray has display:contents. AUTO-SELECT/HIGHLIGHT: D is auto-selected with data-state=selected. Clicking F switches the preview and highlight. Clicking locked A shows 'That piece is a locked clue.' and keeps F. Rotate changes D 5x2 -> 2x5 -> 5x2 in both the preview label and the tray label. Escape no longer changes the selection. PLACEMENT: tapping board-cell-6-0 places D and auto-selects E. A mouse drag from the box shows drag-preview and places E. A touch PointerEvent drag places F and auto-selects H. Full mouse-drag solves work at 1920x800 and 375x667 and open the 3-star win modal. FROZEN: with the solution shown, the box reads 'SOLUTION SHOWN', Rotate is disabled, and no piece is selected. Hide gives 'Back to your board.' and auto-selects E again. After the win the box shows 'SOLVED!' and Rotate is disabled. REGRESSION: Undo -> 'Last move undone.' and D is re-selected. Hint 3->2 locks D. Reset -> 'Board cleared. Hints used stay spent.'. Win modal: Next level/Replay/All levels. DAILY, CHALLENGE YBUke2CSNZUUOune (after claiming a guest username) and CREATOR TEST-PLAY (K1 0-0, K2 rotated 4-2, K3 4-7) all use the same grid positions at 390 and 1920 (creator was also checked at 1920). A is auto-selected and the hint button is hidden in test-play. No page errors or console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RotateControl", "issue": "Rotate stays enabled (accent) for square pieces (A 3x3, B 2x2), but pressing it does nothing visible. Consider disabling or dimming it when w===h.", "selector": "[data-testid=rotate-piece-button]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Play screen 375x667", "issues": ["Board is 222px (27.8px cells). It is usable and drag/tap work, but it is close to the 220px floor. Shorter phones (e.g. 360x640) could go below it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional (LOW): disable Rotate for square pieces"],
+  "critical_code_review_comments": [
+    "SelectedBox: the piece offset uses Math.floor((5-d.h)/2). A 4-tall piece (C 3x4) therefore sits flush at the top row, not centred. This is cosmetic only.",
+    "GameScreen: SelectedBox gets cell 24/30 based only on the 1024px breakpoint. On very narrow phones the 5x5 grid (120px + padding) relies on the box being at least 132px wide. At 320px width the 2-column box is about 145px, so it fits, but there is no fallback."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "Claimed one guest username TEST_t10xxx (random suffix) in order to play challenge YBUke2CSNZUUOune. No challenges were published.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Level 1 solution: D 6-0, E 0-6, F 6-5, H 5-3 (clues A,B,C,G). The hint may place D at 6-3 instead (multiple solutions), so do not use the fixed solution after using a hint. Challenge route is /challenge/<id>. Play needs a username: fill username-input and click the 'Save username' button. Creator: black-tray-K1/K2/K3 then create-cell-r-c, create-rotate-button, check-puzzle-button, test-puzzle-button."
+}
