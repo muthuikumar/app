@@ -38,7 +38,7 @@ export const PublishPanel = ({ blackPlacements, remixOf, testTimeMs, onPublished
       )}
       {state.error && <p data-testid="publish-error" className="text-sm text-red-400">{state.error}</p>}
       <ActionButton testid="publish-button" variant="primary" onClick={publish} disabled={state.busy}>
-        {state.busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying & publishing…</> : <><Send className="h-4 w-4" /> Publish challenge</>}
+        {state.busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Verifying & creating link…</> : <><Send className="h-4 w-4" /> Challenge a Friend</>}
       </ActionButton>
       <p className="text-[11px] text-muted">The server re-checks the layout before publishing. Published challenges can't be edited. Don't include personal info.</p>
     </div>

@@ -9,7 +9,8 @@ export default {
         raised: '#1A2540',
         line: '#2C3A55',
         slate: '#475569',
-        muted: '#CBD5E1',
+        muted: '#94A3B8',
+        charcoal: '#3A3F46',
         lime: '#C8F542',
       },
       fontFamily: {

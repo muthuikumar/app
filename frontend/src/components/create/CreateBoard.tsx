@@ -109,7 +109,7 @@ export const CreateBoard = ({ placements, selected, trayRot, disabled, onSelect,
               <div key={id} data-testid={`create-black-${id}`} data-row={p.row} data-col={p.col} data-rotation={p.rotation}
                 role="button" aria-label={`${id} at row ${p.row + 1}, column ${p.col + 1}`}
                 className="anim-pop absolute cursor-grab touch-none p-[2px]" style={pct(blackRect(p))} onPointerDown={(e) => start(id, 'board', e)}>
-                <div className={`obstacle flex h-full w-full items-center justify-center font-mono text-[10px] font-bold text-slate-400 ${selected === id ? 'ring-2 ring-lime ring-offset-1 ring-offset-ink' : ''}`}>{id}</div>
+                <div className={`obstacle flex h-full w-full items-center justify-center font-mono text-[10px] font-bold text-white/85 ${selected === id ? 'ring-2 ring-lime ring-offset-1 ring-offset-ink' : ''}`}>{id}</div>
               </div>
             );
           })}

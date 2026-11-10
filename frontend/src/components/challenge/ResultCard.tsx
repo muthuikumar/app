@@ -84,7 +84,7 @@ export const ResultCard = ({ challenge, attempt, info, placements, onSaved, onRe
       )}
       <div className="mt-4 grid gap-2">
         <ActionButton testid="share-result-button" variant="primary" onClick={share} disabled={!result}><Share2 className="h-4 w-4" /> Share result</ActionButton>
-        <ActionButton testid="remix-button" variant="orange" onClick={onRemix}><Shuffle className="h-4 w-4" /> Remix &amp; challenge back</ActionButton>
+        <ActionButton testid="remix-button" onClick={onRemix}><Shuffle className="h-4 w-4" /> Rematch</ActionButton>
         <div className="grid grid-cols-2 gap-2">
           <ActionButton testid="result-replay-button" onClick={onReplay}><RotateCcw className="h-4 w-4" /> Play again</ActionButton>
           <ActionButton testid="result-home-button" onClick={onHome}><Home className="h-4 w-4" /> More puzzles</ActionButton>

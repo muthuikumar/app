@@ -32,7 +32,7 @@ export default function Home({ progress, daily, dailyLevel, muted, canInstall, i
   return (
     <div data-testid="home-screen" className="relative z-10 mx-auto min-h-[100dvh] max-w-5xl px-5 pb-14 pt-[max(16px,env(safe-area-inset-top))] lg:px-10 lg:pt-10">
       <header className="anim-fade-up flex items-center justify-between gap-3">
-        <LogoLockup size={36} text="text-2xl" />
+        <LogoLockup size={40} text="text-2xl" tagline />
         <div className="flex gap-2">
           {canInstall && (
             <button type="button" data-testid="pwa-install-button" onClick={onInstall}
@@ -58,13 +58,13 @@ export default function Home({ progress, daily, dailyLevel, muted, canInstall, i
               className="group flex min-h-[84px] items-center gap-4 rounded-2xl bg-lime px-5 text-left text-ink shadow-[0_14px_40px_rgba(200,245,66,.28)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_rgba(200,245,66,.38)] active:scale-[.98]">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-lime"><Play className="h-6 w-6 fill-lime" /></span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg font-extrabold">Play Puzzles</span>
+                <span className="block font-display text-lg font-extrabold">Play</span>
                 <span className="block text-xs font-medium text-ink/70">{solved ? `${solved} of ${LEVELS.length} solved · continue where you left off` : `${LEVELS.length} levels · start with Level 1`}</span>
               </span>
               <ArrowRight className="h-6 w-6 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Secondary testid="create-challenge-button" onClick={onCreate} icon={Swords} title="Create a Challenge" sub="Dare a friend" />
+              <Secondary testid="create-challenge-button" onClick={onCreate} icon={Swords} title="Create Challenge" sub="Set the blocks, dare a friend" />
               <Secondary testid="my-challenges-button" onClick={onMine} icon={Inbox} title="My Challenges" sub="Created & received" />
             </div>
           </div>

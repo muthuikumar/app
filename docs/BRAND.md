@@ -1,5 +1,7 @@
 # GridDare — Brand implementation
 
+> **v2 — Brand Book (08 Nov 2026, "Blocked Grid")** supersedes the tile-G concept below. Symbol: rounded board outline + three charcoal obstacles + one lime highlight. Generator: `scripts/brand_assets_v2.py`. Primary tagline "Set the Blocks. Solve the Dare." (logo/splash/manifest); campaign line "Create. Challenge. Conquer." (home kicker). Assets in `frontend/public/brand/`: `griddare-horizontal.svg/.png`, `griddare-horizontal-light.svg`, `griddare-symbol.svg`, `griddare-symbol-light.svg`, `griddare-symbol-monochrome.svg`, `griddare-app-icon.svg/-512.png`, `og-card.png`, `brand-tokens.json`; PWA `icons/pwa-192.png`, `icons/pwa-512.png`, `icons/maskable-512.png`, `icons/apple-touch-icon.png`, `favicon-32.png`, `favicon.svg`. Tokens add Charcoal #3A3F46 and Muted Slate #94A3B8 (CSS vars `--gd-*` in index.css). In-game fixed obstacles are grey-shaded (charcoal gradient + light edge + hatch) so they read clearly on navy. Copy: Play · Create Challenge · Check Puzzle · Challenge a Friend · Rematch.
+
 Tagline: **Create. Challenge. Conquer.** Storage keys keep the `blockfit.v1.*` prefix so existing progress, daily streaks, sessions and challenge attempts carry over.
 
 ## Tokens (frontend/tailwind.config.js)

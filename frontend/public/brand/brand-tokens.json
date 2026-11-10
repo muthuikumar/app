@@ -1,0 +1,26 @@
+{
+  "color": {
+    "navy": "#0B1220",
+    "lime": "#C8F542",
+    "white": "#F8FAFC",
+    "charcoal": "#3A3F46",
+    "muted": "#94A3B8",
+    "obstacle": {
+      "top": "#6B7380",
+      "bottom": "#3A3F46",
+      "edge": "#8A93A0"
+    }
+  },
+  "font": {
+    "display": "Montserrat, system-ui, sans-serif",
+    "body": "Poppins, system-ui, sans-serif"
+  },
+  "radius": {
+    "control": "12px",
+    "card": "16px"
+  },
+  "tagline": {
+    "primary": "Set the Blocks. Solve the Dare.",
+    "campaign": "Create. Challenge. Conquer."
+  }
+}

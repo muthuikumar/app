@@ -1,0 +1,63 @@
+GridDare
+Brand Book &amp; Developer Handoff  |  Approved Blocked Grid direction  |  08 November 2026
+BRAND PROMISE
+Set the Blocks. Solve the Dare. A social spatial-puzzle experience: play curated levels, create a solvable challenge by positioning three black rectangular obstacles, and send it to a friend.
+1  Approved visual concept
+The symbol is a square puzzle-board outline containing three charcoal obstacles (a long rectangle, a short rectangle and a small square) plus one electric-lime horizontal highlight. The lime feature signifies the fitting opportunity / challenge, NOT an additional black obstacle. The mark is symbolic, not a literal puzzle solution.
+Never substitute tetrominoes, L/Z/T shapes, snake-dot trails, pixel G symbols, falling pieces, cartoon hands or complex 3D renders.
+2  Master assets included
+griddare-horizontal.svg — primary horizontal lockup
+griddare-symbol.svg — board mark only
+griddare-app-icon.svg — rounded app icon
+griddare-symbol-monochrome.svg — single-colour backup
+griddare-horizontal.png, griddare-app-icon-512.png — raster exports
+pwa-192.png, pwa-512.png, favicon-32.png — installation assets
+brand-tokens.json — design token source of truth
+emergent-implementation-prompt.txt — implementation checklist
+3  Color tokens
+Token
+Hex
+Use
+Midnight Navy
+#0B1220
+Primary surface, app icon
+Electric Lime
+#C8F542
+Primary buttons, success accents
+Cloud White
+#F8FAFC
+Text and icon strokes
+Charcoal
+#3A3F46
+Three obstacles and disabled states
+Muted Slate
+#94A3B8
+Supporting labels
+4  Typography &amp; copy
+Display / logo-adjacent headings: Montserrat Bold (700–800). Body, buttons and helper text: Poppins Regular / Medium (400–600). Fallback: system-ui, sans-serif. Do not use images for functional UI text.
+Primary tagline: “Set the Blocks. Solve the Dare.” Supporting campaign line: “Create. Challenge. Conquer.” Keep the two roles distinct. Controls: “Play”, “Create Challenge”, “Check Puzzle”, “Challenge a Friend”, “Rematch”.
+5  Responsive logo specifications
+Use horizontal lockup in website headers and share cards; use icon-only symbol below ~360 px if wordmark would crowd navigation. Preserve SVG aspect ratio; no stretching or reshaping. Provide minimum 12 px clear space around the icon (proportionally 10% of icon width).
+Recommended minimum rendered sizes: icon 24 px navigation (prefer 32 px), app icon 192/512 px, horizontal lockup 200 px minimum. The tagline may be hidden at narrow widths. Avoid placing lime text on white surfaces; use navy foreground on light backgrounds.
+6  App and web interface
+Home: Logo header; Play, Create Challenge, My Challenges. Primary CTA electric lime on navy.
+Game board: Retain actual 8×8 board and its exact rectangle pieces, not the approximate brand icon arrangement.
+Creator: Black obstacles are selectable draggable rectangles. Unplaced pieces remain accessible. Check Puzzle only after valid placement.
+Challenge: Share link card shows creator display name (if provided), difficulty estimate, challenge ID and play CTA. Do not expose a solution.
+Result: Time, moves, hints and completion; share result and create a rematch. Avoid claiming automatic WhatsApp delivery without an integration.
+7  Theme tokens / developer CSS
+:root { --gd-navy:#0B1220; --gd-lime:#C8F542; --gd-white:#F8FAFC; --gd-charcoal:#3A3F46; --gd-muted:#94A3B8; --gd-radius:12px; }
+Default: dark navy canvas, white readable text, lime interactive highlights, subtle 1px slate separators. Reserve lime for major calls to action and one challenge focal point; do not colour every block lime.
+8  Accessibility and behaviour
+Touch targets ≥44×44 px; keyboard focus visible; meaningful text alternatives (e.g. “GridDare puzzle-board symbol”); status messages in text as well as colour; reduced-motion preference supported. Check the contrast of muted copy and lime button labels. Maintain touch drag, tap-to-select and keyboard alternatives.
+9  Non-goals / implementation safety
+Brand assets do NOT encode valid level geometry. Never derive the puzzle solver, piece sizes or fixed positions from the icon SVG. Continue using the existing verified level JSON and exact-cover/backtracking geometry engine. Do not overwrite saved level progress or existing challenge links during rebranding.
+10  Definition of done
+Brand assets installed in header, mobile top bar, favicon, PWA manifest and share image.
+Responsive screen checks at 320, 375, 768 and 1440 px; no clipping.
+Logo visually legible at 32 and 192 px; dark and light variants tested.
+Play 1–10 and Creator → Check → Share → Guest Solve → Rematch still functional.
+No L/Z pieces or dotted snake / Tetris-like imagery introduced.
+Deliver sources (SVG), PNG exports, token JSON and updated web app URL.
+Status: Brand concept approved for development handoff. Trademark/domain clearance is separate and not established by this document.
+['word/media/image1.png']
